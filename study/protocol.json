@@ -1,12 +1,13 @@
 {
   "study_id": "grammar-vs-moe-crypto-microstructure-v1",
-  "protocol_version": "1.1",
+  "protocol_version": "1.2",
   "status": "preregistered_pilot_pending_execution",
   "created_utc": "2026-11-30",
   "amended_utc": "2026-12-01",
   "amendments": [
     "Enforce the same exact finite candidate grid for both methods; reject model proposals outside that grid.",
-    "Use the first subsequent fresh 2-second quote sample within 4 seconds after a signal; record assumed sample-to-fill delay. This is a replay assumption, not measured network or venue latency."
+    "Use the first subsequent fresh 2-second quote sample within 4 seconds after a signal; record assumed sample-to-fill delay. This is a replay assumption, not measured network or venue latency.",
+    "Increase only the local Ollama generation request timeout to 1800 seconds after the prior 360-second request timeout; candidate grid, prompt content, candidate budget, selection rules, data splits, and execution assumptions remain unchanged. The failed attempt ended before any locked-test replay."
   ],
   "primary_question": "Does training-only MoE candidate generation improve held-out net outcome over a grammar-only gate search under equal candidate and evaluation budgets?",
   "sources": {
@@ -66,6 +67,7 @@
     "solver_role": "No SAT/MaxSAT solver is used in this pilot. The comparison concerns gate candidate generation and held-out selection, not solver-based formula optimization.",
     "moe_temperature": 0.0,
     "moe_seed": 20261130,
+    "model_generation_timeout_seconds": 1800,
     "comparison_candidate_count": "the same number of valid, unique, compiled gates from each method; report proposed, invalid, duplicate, and scored counts",
     "selection_rule": "Primary gate must have >=20 completed training trades across >=5 training pairs and a positive 90% non-overlapping-block-bootstrap lower bound; among eligible gates choose highest validation block-level net return. If none qualify, select the highest validation block-return candidate for an explicitly labeled diagnostic held-out comparison only; it is not evidence-eligible and cannot be promoted. Ties use fewer trades then canonical gate JSON."
   },

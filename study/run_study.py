@@ -321,12 +321,12 @@ def valid_gate(x):
         return g
     except (KeyError,ValueError,TypeError): return None
 
-def request_json(url,payload=None):
+def request_json(url,payload=None,timeout=360):
     data=None if payload is None else json.dumps(payload).encode()
     req=urllib.request.Request(url,data=data,headers={"Content-Type":"application/json"})
-    with urllib.request.urlopen(req,timeout=360) as r: return json.loads(r.read().decode())
+    with urllib.request.urlopen(req,timeout=timeout) as r: return json.loads(r.read().decode())
 
-def moe_candidates(model,api,warm,warm_scores,summary,target):
+def moe_candidates(model,api,warm,warm_scores,summary,target,request_timeout_seconds=1800):
     base=list(warm); seen={canon(g) for g in base}; attempts=invalid=duplicates=0; ph=[]
     usage={"prompt_tokens":0,"generated_tokens":0,"inference_duration_ns":0,
            "model_load_duration_ns":0,"generation_wall_seconds":0.}
@@ -349,7 +349,7 @@ def moe_candidates(model,api,warm,warm_scores,summary,target):
         text=json.dumps(prompt,sort_keys=True); ph.append(hashlib.sha256(text.encode()).hexdigest())
         inference_started=time.perf_counter()
         result=request_json(api.rstrip("/")+"/api/generate",{"model":model,"prompt":text,"stream":False,"format":"json",
-          "options":{"temperature":0,"seed":SEED,"num_ctx":8192}})
+          "options":{"temperature":0,"seed":SEED,"num_ctx":8192}},timeout=request_timeout_seconds)
         usage["generation_wall_seconds"]+=time.perf_counter()-inference_started
         usage["prompt_tokens"]+=int(result.get("prompt_eval_count",0) or 0)
         usage["generated_tokens"]+=int(result.get("eval_count",0) or 0)
@@ -370,6 +370,7 @@ def moe_candidates(model,api,warm,warm_scores,summary,target):
     return base,{"model":model,"digest":digest,"ollama_version":server.get("version"),
       "model_details":model_info.get("details",{}),"architecture_fields":arch_fields,
       "model_info_keys":sorted(arch.keys()),
+      "generation_request_timeout_seconds":request_timeout_seconds,
       "temperature":0,"seed":SEED,"prompt_sha256":ph,
       "attempts":attempts,"invalid":invalid,"duplicates":duplicates,
       "valid_unique_proposals":len(base)-len(warm),"inference_usage":usage}
@@ -618,9 +619,15 @@ def main():
     a=argparse.ArgumentParser(); a.add_argument("--npz",nargs="+"); a.add_argument("--feature-cache"); a.add_argument("--out",required=True)
     a.add_argument("--model",default="gpt-oss:20b"); a.add_argument("--ollama",default="http://127.0.0.1:11435")
     a.add_argument("--candidate-budget",type=int,default=64)
+    a.add_argument("--model-timeout-seconds",type=int,default=None,
+      help="Ollama generation request timeout; defaults to the preregistered protocol value")
     a.add_argument("--fill-percentages",nargs="+",type=float,default=list(DEFAULT_FILL_PERCENTAGES),
       help="assumed percent of each submitted buy/sell order filled; the remainder is unfilled")
     x=a.parse_args()
+    protocol=json.loads(Path(__file__).with_name("protocol.json").read_text(encoding="utf-8"))
+    model_timeout=(protocol["search"]["model_generation_timeout_seconds"]
+                   if x.model_timeout_seconds is None else x.model_timeout_seconds)
+    if model_timeout<1: raise ValueError("model timeout must be positive")
     if any(not 1.<=p<=100. for p in x.fill_percentages): raise ValueError("fill percentages must be in [1, 100]")
     if len(set(x.fill_percentages))!=len(x.fill_percentages): raise ValueError("fill percentages must be unique")
     out=Path(x.out); out.mkdir(parents=True,exist_ok=True)
@@ -648,7 +655,7 @@ def main():
     warm_scores=[score(g,trainpairs,fs,t,TRAIN_START,TRAIN_END,TUNING_FILL_FRACTION) for g in warm]
     warm_scoring_seconds=time.perf_counter()-warm_started
     model_started=time.perf_counter()
-    moe,modelmeta=moe_candidates(x.model,x.ollama,warm,warm_scores,summary,x.candidate_budget)
+    moe,modelmeta=moe_candidates(x.model,x.ollama,warm,warm_scores,summary,x.candidate_budget,model_timeout)
     model_generation_seconds=time.perf_counter()-model_started
     count=min(len(moe),x.candidate_budget); moe=moe[:count]
     grammar=warm+sample_grid(max(0,count-len(warm)),SEED,warm)

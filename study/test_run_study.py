@@ -3,6 +3,7 @@ import unittest
 import csv
 import json
 import tempfile
+from unittest.mock import patch
 from pathlib import Path
 
 import numpy as np
@@ -45,6 +46,14 @@ class PaperEngineTest(unittest.TestCase):
             int(self.times[0]), int(self.times[-1] + study.STEP),
             fill_fraction, mode, {"AAAUSD": 1.0},
         )
+
+    def test_model_request_timeout_is_forwarded_to_http_client(self):
+        import io
+        response = io.BytesIO(b'{"ok": true}')
+        with patch("run_study.urllib.request.urlopen", return_value=response) as open_url:
+            result = study.request_json("http://localhost/api/generate", {"prompt": "x"}, timeout=1800)
+        self.assertTrue(result["ok"])
+        self.assertEqual(open_url.call_args.kwargs["timeout"], 1800)
 
     def test_full_fill_uses_next_observations_and_reconciles_cash(self):
         result = self.replay(1.0)

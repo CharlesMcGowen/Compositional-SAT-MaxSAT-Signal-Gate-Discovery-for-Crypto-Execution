@@ -23,6 +23,8 @@ The Kraken recorder archives remain on Ego and are not distributed in this repos
 
 Use `--fill-percentages 25 55 100` to override the default execution sensitivity cases. For example, `--fill-percentages 40 70` runs the same frozen gates with 40% and 70% assumed fill on each submitted order; it does not retune or select gates on the locked test.
 
+MoE generation uses the 1,800-second request timeout declared in `protocol.json`; the runner records the effective timeout in `results.json`. `--model-timeout-seconds N` can override it for a rerun and must be reported as a protocol deviation.
+
 Outputs:
 
 - results.json: source hashes, protocol and runner hashes, candidate counts, settings, train/validation results, selected gates, held-out results by fill scenario and venue cohort, and shared-cash portfolio replays.
