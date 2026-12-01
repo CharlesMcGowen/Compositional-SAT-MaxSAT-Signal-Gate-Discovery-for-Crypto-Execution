@@ -326,16 +326,19 @@ def request_json(url,payload=None,timeout=360):
     req=urllib.request.Request(url,data=data,headers={"Content-Type":"application/json"})
     with urllib.request.urlopen(req,timeout=timeout) as r: return json.loads(r.read().decode())
 
-def moe_candidates(model,api,warm,warm_scores,summary,target,request_timeout_seconds=1800):
-    base=list(warm); seen={canon(g) for g in base}; attempts=invalid=duplicates=0; ph=[]
+def moe_candidates(model,api,warm,warm_scores,summary,target,request_timeout_seconds=3600):
+    base=list(warm); seen={canon(g) for g in base}; attempts=invalid=duplicates=malformed=0; ph=[]; attempt_records=[]
     usage={"prompt_tokens":0,"generated_tokens":0,"inference_duration_ns":0,
            "model_load_duration_ns":0,"generation_wall_seconds":0.}
     tags=request_json(api.rstrip("/")+"/api/tags"); digest=next((m.get("digest") for m in tags.get("models",[]) if m.get("name")==model or m.get("model")==model),None)
     if digest is None: raise RuntimeError(f"Required model {model!r} is not installed at {api}; refusing to substitute another model")
     server=request_json(api.rstrip("/")+"/api/version")
     model_info=request_json(api.rstrip("/")+"/api/show",{"model":model})
-    while len(base)<target and attempts<5:
+    batch_size=12
+    max_attempts=5
+    while len(base)<target and attempts<max_attempts:
         attempts+=1
+        requested=min(batch_size,target-len(base)+4)
         prompt={"task":"Generate interpretable causal crypto microstructure gates using ONLY this training summary and these warm-up gate results.",
          "training_feature_summary":summary,
          "warmup_gate_results":[{"gate":g,"trades":s["completed_trades"],"pairs":s["pairs_traded"],
@@ -343,20 +346,34 @@ def moe_candidates(model,api,warm,warm_scores,summary,target,request_timeout_sec
           "lcb90":s["lcb90_block_return"]} for g,s in zip(warm,warm_scores)],
          "allowed_fields":{k:list(v) for k,v in GRID_VALUES.items()},
          "output":{"gates":[{"flow_window_s":10,"flow_threshold":.2,"depth_threshold":None,
-          "entry_slope_threshold":.04,"spread_cap_bps":40,"exit_feature":"flow10","exit_threshold":-.2}]},
-         "propose":min(64,target-len(base)+12),"constraints":["JSON only","no future or price-level features",
-          "do not repeat a warm-up candidate","return distinct gates"]}
-        text=json.dumps(prompt,sort_keys=True); ph.append(hashlib.sha256(text.encode()).hexdigest())
+          "entry_slope_threshold":.04,"spread_cap_bps":40,"exit_feature":"flow10","exit_threshold":-.2},
+          {"flow_window_s":30,"flow_threshold":.3,"depth_threshold":.3,
+          "entry_slope_threshold":.08,"spread_cap_bps":60,"exit_feature":"depth_ratio","exit_threshold":-.35}]},
+         "propose":requested,"required_exact_gate_count":requested,
+         "constraints":[f"Return exactly {requested} gate objects in the gates array; fewer is an incomplete batch.",
+          "JSON only; no markdown or explanation","no future or price-level features",
+          "each gate must use only the listed discrete values","do not repeat warm-up or prior proposed gates"]}
+        # Keep changing batch metadata at the end of the serialized prompt. This
+        # preserves Ollama's cached training-only prefix while making a seeded
+        # retry a genuinely different deterministic request.
+        prompt["z_batch_index"]=attempts
+        prompt["z_prior_proposed_gates"]=base[len(warm):]
+        text=json.dumps(prompt,sort_keys=True); prompt_hash=hashlib.sha256(text.encode()).hexdigest(); ph.append(prompt_hash)
         inference_started=time.perf_counter()
         result=request_json(api.rstrip("/")+"/api/generate",{"model":model,"prompt":text,"stream":False,"format":"json",
-          "options":{"temperature":0,"seed":SEED,"num_ctx":8192}},timeout=request_timeout_seconds)
+          "options":{"temperature":0,"seed":SEED+attempts-1,"num_ctx":8192,"num_predict":1024}},timeout=request_timeout_seconds)
         usage["generation_wall_seconds"]+=time.perf_counter()-inference_started
         usage["prompt_tokens"]+=int(result.get("prompt_eval_count",0) or 0)
         usage["generated_tokens"]+=int(result.get("eval_count",0) or 0)
         usage["inference_duration_ns"]+=int(result.get("eval_duration",0) or 0)
         usage["model_load_duration_ns"]+=int(result.get("load_duration",0) or 0)
-        try: proposed=json.loads(result.get("response","{}")).get("gates",[])
-        except Exception: proposed=[]
+        before=len(base); malformed_before=malformed
+        try:
+            response_doc=json.loads(result.get("response","{}"))
+            proposed=response_doc.get("gates",[])
+            if not isinstance(proposed,list): raise ValueError("gates must be a JSON list")
+        except Exception:
+            proposed=[]; malformed+=1
         for item in proposed:
             g=valid_gate(item)
             if g is None: invalid+=1
@@ -364,6 +381,11 @@ def moe_candidates(model,api,warm,warm_scores,summary,target,request_timeout_sec
             else:
                 base.append(g); seen.add(canon(g))
                 if len(base)>=target: break
+        attempt_records.append({"attempt":attempts,"seed":SEED+attempts-1,
+          "prompt_sha256":prompt_hash,"requested_gate_count":requested,
+          "returned_gate_count":len(proposed),"new_valid_unique_count":len(base)-before,
+          "generated_tokens":int(result.get("eval_count",0) or 0),"malformed_json":malformed>malformed_before})
+        print(f"moe proposal attempt {attempts}/{max_attempts}: requested={requested} returned={len(proposed)} new_unique={len(base)-before}",flush=True)
     arch=model_info.get("model_info",{})
     arch_fields={k:v for k,v in arch.items() if any(token in k for token in
       ("architecture","expert","block_count","parameter_count","context_length"))}
@@ -371,7 +393,8 @@ def moe_candidates(model,api,warm,warm_scores,summary,target,request_timeout_sec
       "model_details":model_info.get("details",{}),"architecture_fields":arch_fields,
       "model_info_keys":sorted(arch.keys()),
       "generation_request_timeout_seconds":request_timeout_seconds,
-      "temperature":0,"seed":SEED,"prompt_sha256":ph,
+      "temperature":0,"seed":SEED,"prompt_sha256":ph,"proposal_batches":attempt_records,
+      "malformed_responses":malformed,
       "attempts":attempts,"invalid":invalid,"duplicates":duplicates,
       "valid_unique_proposals":len(base)-len(warm),"inference_usage":usage}
 

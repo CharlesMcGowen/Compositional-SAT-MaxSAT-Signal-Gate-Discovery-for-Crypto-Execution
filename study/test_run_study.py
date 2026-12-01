@@ -55,6 +55,56 @@ class PaperEngineTest(unittest.TestCase):
         self.assertTrue(result["ok"])
         self.assertEqual(open_url.call_args.kwargs["timeout"], 1800)
 
+    def test_moe_retries_request_batched_unique_gates_with_seed_and_prior_context(self):
+        warm = {"flow_window_s": 10, "flow_threshold": .1, "depth_threshold": .15,
+                "spread_cap_bps": 25, "entry_slope_threshold": .02,
+                "exit_feature": "flow30", "exit_threshold": -.1}
+        proposed = [
+            {"flow_window_s": 10, "flow_threshold": .2, "depth_threshold": None,
+             "spread_cap_bps": 40, "entry_slope_threshold": None,
+             "exit_feature": "flow10", "exit_threshold": -.2},
+            {"flow_window_s": 30, "flow_threshold": .3, "depth_threshold": .3,
+             "spread_cap_bps": 60, "entry_slope_threshold": .08,
+             "exit_feature": "depth_ratio", "exit_threshold": -.35},
+        ]
+        generation_calls = []
+
+        def fake_request(url, payload=None, timeout=360):
+            if url.endswith("/api/tags"):
+                return {"models": [{"name": "gpt-oss:20b", "digest": "model-digest"}]}
+            if url.endswith("/api/version"):
+                return {"version": "test"}
+            if url.endswith("/api/show"):
+                return {"model_info": {}, "details": {}}
+            if url.endswith("/api/generate"):
+                generation_calls.append((payload, timeout))
+                gate = proposed[len(generation_calls)-1]
+                return {"response": json.dumps({"gates": [gate]}), "eval_count": 70,
+                        "prompt_eval_count": 300, "eval_duration": 1000,
+                        "load_duration": 0}
+            self.fail(f"unexpected URL: {url}")
+
+        warm_score = {"completed_trades": 1, "pairs_traded": 1,
+                      "net_return_on_filled_notional": 0., "mean_6h_block_return": 0.,
+                      "lcb90_block_return": 0.}
+        with patch.object(study, "request_json", side_effect=fake_request):
+            gates, meta = study.moe_candidates("gpt-oss:20b", "http://localhost:11435",
+                [warm], [warm_score], {"train_only": True}, 3, request_timeout_seconds=77)
+
+        self.assertEqual(len(gates), 3)
+        self.assertEqual(meta["valid_unique_proposals"], 2)
+        self.assertEqual(meta["attempts"], 2)
+        self.assertEqual([call[1] for call in generation_calls], [77, 77])
+        self.assertEqual([call[0]["options"]["seed"] for call in generation_calls],
+                         [study.SEED, study.SEED + 1])
+        self.assertEqual([call[0]["options"]["num_predict"] for call in generation_calls],
+                         [1024, 1024])
+        second_prompt = json.loads(generation_calls[1][0]["prompt"])
+        self.assertEqual(second_prompt["required_exact_gate_count"], 5)
+        self.assertEqual(second_prompt["z_prior_proposed_gates"], [proposed[0]])
+        self.assertNotEqual(meta["prompt_sha256"][0], meta["prompt_sha256"][1])
+        self.assertEqual([row["new_valid_unique_count"] for row in meta["proposal_batches"]], [1, 1])
+
     def test_full_fill_uses_next_observations_and_reconciles_cash(self):
         result = self.replay(1.0)
         self.assertEqual(result["completed_trades"], 1)

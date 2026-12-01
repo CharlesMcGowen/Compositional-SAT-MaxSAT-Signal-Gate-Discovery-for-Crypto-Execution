@@ -9,6 +9,8 @@ Both methods use the same 16,000-gate grid and candidate budget (64 by default).
 
 The selection rule is frozen in protocol.json. The model never sees validation or test observations. Gates are selected on validation; the locked test runs only after selection. The five pair holdouts are selected by a predeclared SHA-256 rule. [OpenAI describes gpt-oss-20b as a mixture-of-experts model](https://openai.com/index/introducing-gpt-oss/) with 20.9B total and 3.6B active parameters per token; the run records the local model digest and Ollama version.
 
+The MoE proposer asks for up to five batches of 12 gates (`num_predict=1024`). Each batch request names the exact requested count, includes earlier proposals to reduce repeats, varies the recorded deterministic seed, and records requested/returned/valid-unique counts. The run may still fall short of 64 unique candidates; the report must show that shortfall, and the grammar candidate count is reduced to match. This finite candidate budget is an experiment setting, not an exhaustive search.
+
 Entry gates combine signed trade flow, spread, optional resting-depth imbalance, and an optional positive trailing 30-second log-depth slope. The slope condition is a first-class grammar/MoE parameter so the search can represent buy pressure that is accompanied by recovering bid-versus-ask depth.
 
 Flow is eligible only when all sampled bins in its 10- or 30-second window contain finite trade fields. The 30-second trade-rate and robust volatility logs include their usable observation counts. Rolling volatility MAD is left missing when fewer than 12 of 15 returns are available, rather than warning on an all-missing gap window.
@@ -23,7 +25,7 @@ The Kraken recorder archives remain on Ego and are not distributed in this repos
 
 Use `--fill-percentages 25 55 100` to override the default execution sensitivity cases. For example, `--fill-percentages 40 70` runs the same frozen gates with 40% and 70% assumed fill on each submitted order; it does not retune or select gates on the locked test.
 
-MoE generation uses the 1,800-second request timeout declared in `protocol.json`; the runner records the effective timeout in `results.json`. `--model-timeout-seconds N` can override it for a rerun and must be reported as a protocol deviation.
+MoE generation uses the 3,600-second per-request timeout declared in `protocol.json`; the runner records the effective timeout in `results.json`. `--model-timeout-seconds N` can override it for a rerun and must be reported as a protocol deviation.
 
 Outputs:
 
