@@ -102,8 +102,20 @@
     "block": "non-overlapping 6-hour blocks",
     "uncertainty": "paired bootstrap resampling non-overlapping 6-hour time blocks, 10,000 resamples; report 90% and 95% intervals, with the small block count disclosed",
     "minimum_evidence": "gates below 20 forward-test completed trades are early evidence only",
-      "required_trade_fields": ["venue", "pair", "gate_id", "entry_time", "exit_time", "requested_usd", "filled_usd", "assumed_fill_percent", "execution_mode", "net_usd", "realized_net_usd", "fees_usd", "data_quality"],
-      "required_execution_leg_fields": ["side", "signal_time", "fill_time", "event_ts", "recv_ts", "window_end_ts", "signal_reason", "quote_age_ms", "spread_bps", "trade_rate_30s", "trade_obs_n_30s", "vol_mad_30s", "vol_mad_n_30s", "requested_usd", "filled_usd", "assumed_fill_percent", "fill_fraction_of_order", "fill_price", "visible_l1_notional_usd", "fee_usd", "realized_net_usd", "exit_reason", "data_quality"]
+    "required_trade_fields": [
+      "venue", "pair", "gate_id", "entry_time", "exit_time", "requested_usd",
+      "filled_usd", "assumed_fill_percent", "execution_mode", "gross_mid_edge_usd",
+      "spread_cost_usd", "entry_fee_usd", "exit_fee_usd", "fees_usd", "net_usd",
+      "realized_net_usd", "data_quality"
+    ],
+    "required_execution_leg_fields": [
+      "side", "signal_time", "fill_time", "event_ts", "recv_ts", "window_end_ts",
+      "signal_reason", "quote_age_ms", "spread_bps", "trade_rate_30s",
+      "trade_obs_n_30s", "vol_mad_30s", "vol_mad_n_30s", "requested_usd",
+      "filled_usd", "assumed_fill_percent", "fill_fraction_of_order", "fill_price",
+      "visible_l1_notional_usd", "fee_usd", "realized_net_usd", "exit_reason",
+      "data_quality"
+    ]
   },
   "data_license": {
     "binance_vision_terms_checked": "https://github.com/binance/binance-public-data/blob/master/TERMS_AND_CONDITIONS.md (version 1.0, last updated 2026-08-26; checked 2026-12-01)",

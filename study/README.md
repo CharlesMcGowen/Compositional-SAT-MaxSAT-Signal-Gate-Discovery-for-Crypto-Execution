@@ -40,6 +40,8 @@ Raw market data and model weights are never copied into this repository.
 
 The taker replay crosses the observed spread and charges 0.60% per side. The maker replay assumes a best-bid buy and best-ask sell at 0.30% per side. Since historical queue position and passive fills are absent, maker numbers are a queue-unverified estimate and can be optimistic.
 
+The report separates signed top-of-book spread cost from fees: spread cost is the execution price versus midpoint, excluding fees. A maker estimate can show spread capture as a negative cost. It does not estimate deeper-book market impact.
+
 Shared-cash portfolio results report realized P&L, remaining marked inventory, unrealized P&L, and end equity separately. Inventory is marked at the observed bid with a taker-fee liquidation haircut. If an open position has no fresh end mark, ending equity and net equity change are reported as unknown rather than treating the position as either a win or a loss.
 
 ## Evidence boundaries

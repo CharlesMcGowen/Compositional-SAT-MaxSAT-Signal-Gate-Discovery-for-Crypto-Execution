@@ -58,6 +58,11 @@ class PaperEngineTest(unittest.TestCase):
             result["net_equity_change_usd"], result["net_realized_usd"], places=8
         )
         self.assertAlmostEqual(result["equity_reconciliation_error_usd"], 0.0, places=8)
+        self.assertAlmostEqual(
+            result["gross_mid_usd"] - result["net_realized_usd"],
+            result["spread_cost_usd"] + result["fees_on_realized_trades_usd"],
+            places=8,
+        )
         self.assertLess(result["net_realized_usd"], 0.0)  # spread plus both fees
 
     def test_fill_waits_for_first_fresh_quote_within_four_seconds(self):
@@ -90,6 +95,21 @@ class PaperEngineTest(unittest.TestCase):
         self.assertGreater(result["open_positions"][0]["remaining_qty"], 0.0)
         self.assertIsNotNone(result["ending_equity_usd"])
         self.assertAlmostEqual(result["equity_reconciliation_error_usd"], 0.0, places=8)
+
+    def test_score_separates_top_of_book_spread_cost_from_fees(self):
+        result = study.score(
+            self.gate, ["AAAUSD"], {"AAAUSD": self.features}, self.times,
+            int(self.times[0]), int(self.times[-1] + study.STEP), 1.0,
+        )
+        self.assertEqual(result["completed_trades"], 1)
+        self.assertAlmostEqual(
+            result["gross_mid_usd"] - result["net_usd"],
+            result["spread_cost_usd"] + result["fees_usd"], places=8,
+        )
+        self.assertAlmostEqual(
+            result["entry_fees_usd"] + result["exit_fees_usd"],
+            result["fees_usd"], places=8,
+        )
 
     def test_no_fresh_end_mark_makes_equity_unknown(self):
         self.features["fresh"][-1] = False
@@ -180,7 +200,8 @@ class PaperEngineTest(unittest.TestCase):
     def test_trade_outcome_export_keeps_trade_rows_but_omits_quote_times_and_prices(self):
         trade = {"venue": "Kraken", "pair": "AAAUSD", "gate_id": "gate-1",
                  "requested_usd": 750.0, "filled_usd": 100.0,
-                 "gross_mid_edge_usd": 4.0, "fees_usd": 1.2, "net_usd": 2.8,
+                 "gross_mid_edge_usd": 5.2, "entry_fee_usd": 0.6, "exit_fee_usd": 0.6,
+                 "fees_usd": 1.2, "net_usd": 2.8,
                  "hold_seconds": 120, "exit_reason": "flow10", "data_quality": "assumed",
                  "entry_time": 123, "exit_time": 456, "entry_price": 1.0, "exit_price": 1.1}
         result = {"locked_test": {"grammar": {"known_pairs_time_test": {
@@ -192,6 +213,7 @@ class PaperEngineTest(unittest.TestCase):
                 rows = list(csv.DictReader(f))
         self.assertEqual(count, 1)
         self.assertEqual(rows[0]["net_return_pct"], "2.8")
+        self.assertAlmostEqual(float(rows[0]["spread_cost_usd"]), 1.2)
         self.assertNotIn("entry_time", rows[0])
         self.assertNotIn("entry_price", rows[0])
 

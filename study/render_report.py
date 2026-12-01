@@ -25,15 +25,16 @@ def metric_row(method, cohort, fill, mode, s):
     ci=s.get("ci90_block_return") or [None,None]
     return (f"| {method} | {cohort} | {fill}% | {mode} | {s['completed_trades']} | "
             f"{s['wins']} | {pct(s.get('win_rate'))} | {usd(s.get('net_usd'))} | "
-            f"{pct(s.get('net_return_on_filled_notional'))} | "
-            f"[{pct(ci[0])}, {pct(ci[1])}] | {usd(s.get('fees_usd'))} | "
+            f"{pct(s.get('net_return_on_filled_notional'))} | {usd(s.get('spread_cost_usd'))} | "
+            f"{usd(s.get('fees_usd'))} | [{pct(ci[0])}, {pct(ci[1])}] | "
             f"{usd(s.get('max_realized_drawdown_usd'))} | {s['censored_positions']} | "
             f"{s['unfilled_orders']} | {s['n_6h_blocks_with_trades']}/{s['n_6h_blocks']} |")
 
 
 TRADE_FIELDS=["venue","method","cohort","pair","gate_id","assumed_fill_percent",
               "execution_mode","trade_index_for_pair","requested_usd","filled_usd",
-              "gross_mid_edge_usd","fees_usd","net_usd","net_return_pct",
+              "gross_mid_edge_usd","spread_cost_usd","entry_fee_usd","exit_fee_usd",
+              "fees_usd","net_usd","net_return_pct",
               "hold_seconds","exit_reason","data_quality"]
 
 def write_trade_outcomes(results,path):
@@ -52,14 +53,18 @@ def write_trade_outcomes(results,path):
                             pair_counts[pair]=pair_counts.get(pair,0)+1
                             filled=trade.get("filled_usd") or 0.
                             net=trade.get("net_usd")
+                            gross=trade.get("gross_mid_edge_usd")
+                            fees=trade.get("fees_usd")
                             writer.writerow({
                               "venue":trade.get("venue","Kraken"),"method":method,"cohort":cohort,
                               "pair":pair,"gate_id":trade.get("gate_id"),
                               "assumed_fill_percent":float(fill),"execution_mode":mode,
                               "trade_index_for_pair":pair_counts[pair],
                               "requested_usd":trade.get("requested_usd"),"filled_usd":filled,
-                              "gross_mid_edge_usd":trade.get("gross_mid_edge_usd"),
-                              "fees_usd":trade.get("fees_usd"),"net_usd":net,
+                              "gross_mid_edge_usd":gross,
+                              "spread_cost_usd":(gross-net-fees if gross is not None and net is not None and fees is not None else None),
+                              "entry_fee_usd":trade.get("entry_fee_usd"),
+                              "exit_fee_usd":trade.get("exit_fee_usd"),"fees_usd":fees,"net_usd":net,
                               "net_return_pct":(100.*net/filled if net is not None and filled else None),
                               "hold_seconds":trade.get("hold_seconds"),"exit_reason":trade.get("exit_reason"),
                               "data_quality":trade.get("data_quality")})
@@ -121,19 +126,20 @@ def render(results, transfer=None):
                      f"`{json.dumps(selected.get('gate',{}),sort_keys=True)}` |")
     lines += ["", "### Selected-gate validation outcomes", "",
       "Validation data selected among gates that passed the training eligibility rule. These values are not test results.",
-      "", "| Method | Trades | Pairs | Net USD | Net / filled | Mean 6h block | LCB90 | 90% block CI | Realized DD |",
-      "|---|---:|---:|---:|---:|---:|---:|---|---:|"]
+      "", "| Method | Trades | Pairs | Net USD | Net / filled | Spread cost | Fees | Mean 6h block | LCB90 | 90% block CI | Realized DD |",
+      "|---|---:|---:|---:|---:|---:|---:|---:|---:|---|---:|"]
     for method,selected in results.get("selected",{}).items():
         s=selected.get("validation",{})
         ci=s.get("ci90_block_return") or [None,None]
         lines.append(f"| {method} | {s.get('completed_trades','n/a')} | {s.get('pairs_traded','n/a')} | "
           f"{usd(s.get('net_usd'))} | {pct(s.get('net_return_on_filled_notional'))} | "
+          f"{usd(s.get('spread_cost_usd'))} | {usd(s.get('fees_usd'))} | "
           f"{pct(s.get('mean_6h_block_return'))} | {pct(s.get('lcb90_block_return'))} | "
           f"[{pct(ci[0])}, {pct(ci[1])}] | {usd(s.get('max_realized_drawdown_usd'))} |")
     lines += ["", "## Locked-test independent paper replays", "",
       "These rows replay the selected gate independently across the named cohort; their P&L is not a shared-wallet total.",
-      "", "| Method | Cohort | Assumed fill | Mode | Trades | Wins | Win rate | Net USD | Net / filled | 90% block CI | Fees | Realized DD | Censored | Unfilled | Active 6h blocks |",
-      "|---|---|---:|---|---:|---:|---:|---:|---:|---|---:|---:|---:|---:|---:|"]
+      "", "| Method | Cohort | Assumed fill | Mode | Trades | Wins | Win rate | Net USD | Net / filled | Spread cost | Fees | 90% block CI | Realized DD | Censored | Unfilled | Active 6h blocks |",
+      "|---|---|---:|---|---:|---:|---:|---:|---:|---:|---:|---|---:|---:|---:|---:|"]
     for method,cohorts in results.get("locked_test",{}).items():
         for cohort,data in cohorts.items():
             for fill,modes in data.items():
@@ -142,12 +148,13 @@ def render(results, transfer=None):
     lines += ["", "## Shared-cash portfolio replay", "",
       "One $1,000 cash balance, two slots, $750 requested size, no leverage; deterministic simultaneous-entry priority. "
       "This table reports each method separately, not additive profits across methods.",
-      "", "| Method | Fill | Mode | Realized net | Marked unrealized | End equity change | Max drawdown | Closed | Censored open | Rejected | Partial fills | Unfilled |",
-      "|---|---:|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|"]
+      "", "| Method | Fill | Mode | Realized net | Spread cost | Fees | Marked unrealized | End equity change | Max drawdown | Closed | Censored open | Rejected | Partial fills | Unfilled |",
+      "|---|---:|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|"]
     for method,scenarios in results.get("portfolio",{}).items():
         for fill,modes in scenarios.items():
             for mode,p in modes.items():
                 lines.append(f"| {method} | {fill}% | {mode} | {usd(p.get('net_realized_usd'))} | "
+                  f"{usd(p.get('spread_cost_usd'))} | {usd(p.get('fees_on_realized_trades_usd'))} | "
                   f"{usd(p.get('unrealized_net_usd'))} | {usd(p.get('net_equity_change_usd'))} | "
                   f"{usd(-p.get('max_drawdown_usd',0.0))} | {p.get('completed_trades')} | "
                   f"{p.get('censored_positions')} | {p.get('capital_or_slot_rejections')} | "
@@ -191,6 +198,7 @@ def render(results, transfer=None):
     lines += ["", "## Reproduction and evidence limits", "",
       f"- Taker scenario charges {pct(protocol['taker_fee_each_side'])} per side. Maker uses "
       f"{pct(protocol['maker_fee_each_side'])} per side and is an optimistic queue-unverified proxy.",
+      "- Spread cost is the observed top-of-book execution price versus midpoint, excluding fees; net = gross mid edge minus spread cost and fees. No deeper-book impact is estimated.",
       f"- Fill assumption: {protocol.get('fill_definition')}",
       f"- Freshness: {protocol.get('freshness_source')}. Maximum assumed sample-to-fill delay: "
       f"{protocol.get('max_fill_latency_seconds')} s. This is not measured end-to-end latency.",

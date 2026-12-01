@@ -227,6 +227,9 @@ def simulate(pair,g,f,t,lo,hi,fill_fraction,mode="taker"):
                   "exit_fill_fraction_of_orders":pos["exit_fill"]/pos["exit_requested"] if pos["exit_requested"] else 0.,
                   "entry_executions":pos["entry_executions"],"exit_executions":pos["exit_executions"],
                   "entry_fee_usd":pos["entry_fill"]*fee,"fees_usd":pos["entry_fill"]*fee+pos["exit_fee"],
+                  "spread_cost_usd":(pos["gross_mid_value"]-
+                    pos["entry_mid"]*pos["entry_fill"]/pos["entry_px"]-pos["net"]-
+                    pos["entry_fill"]*fee-pos["exit_fee"]),
                   "spread_bps":pos["entry_spread"],"quote_age_ms":pos["entry_quote_age_ms"],
                   "event_ts":pos["entry_event_ts"],"recv_ts":None,"window_end_ts":int(pos["entry_time"]+STEP),
                   "trade_rate_30s":pos["entry_trade_rate_30s"],"trade_obs_n_30s":pos["entry_trade_obs_n_30s"],
@@ -267,13 +270,18 @@ def score(g,pairs,fs,t,start,end,frac,mode="taker",keep=False):
     rng=np.random.default_rng(SEED+start%100003+end%99991); draws=rng.integers(0,nb,size=(BOOTSTRAPS,nb)); bm=br[draws].mean(axis=1)
     eq=np.cumsum(pnl); peaks=np.maximum.accumulate(np.r_[0.,eq])[1:] if len(eq) else np.array([])
     ret=float(pnl.sum()/notion.sum()) if notion.sum() else None
+    entry_fees=float(sum(x["entry_fee_usd"] for x in trades))
+    exit_fees=float(sum(x["exit_fee_usd"] for x in trades))
+    fee_total=entry_fees+exit_fees
+    spread_cost=float(sum(x["spread_cost_usd"] for x in trades))
+    censored_partial_net=float(sum(x.get("partial_realized_net_usd",0.) for x in cens))
     fill_delays=[leg["fill_delay_seconds"] for trade in trades+cens
                  for leg in trade.get("entry_executions",[])+trade.get("exit_executions",[])]
     out={"gate_id":gid(g),"gate":g,"execution_mode":mode,"assumed_fill_percent":frac*100,"pairs":len(pairs),
       "completed_trades":len(trades),"wins":int(np.sum(pnl>0)),"win_rate":float(np.mean(pnl>0)) if len(pnl) else None,
       "pairs_traded":len({x["pair"] for x in trades}),"gross_mid_usd":float(sum(x["gross_mid_edge_usd"] for x in trades)),
-      "spread_and_fee_drag_usd":float(sum(x["gross_mid_edge_usd"]-x["net_usd"] for x in trades)),
-      "fees_usd":float(sum(x["entry_fee_usd"]+x["exit_fee_usd"] for x in trades)),
+      "spread_cost_usd":spread_cost,"spread_and_fee_drag_usd":spread_cost+fee_total,
+      "entry_fees_usd":entry_fees,"exit_fees_usd":exit_fees,"fees_usd":fee_total,
       "net_usd":float(pnl.sum()),"filled_entry_notional_usd":float(notion.sum()),
       "net_return_on_filled_notional":ret,"mean_6h_block_return":float(br.mean()),
       "n_6h_blocks":int(nb),"n_6h_blocks_with_trades":int(np.sum(bn>0)),
@@ -281,7 +289,8 @@ def score(g,pairs,fs,t,start,end,frac,mode="taker",keep=False):
       "ci90_block_return":[float(np.quantile(bm,.05)),float(np.quantile(bm,.95))],
       "ci95_block_return":[float(np.quantile(bm,.025)),float(np.quantile(bm,.975))],
       "block_returns":[float(x) for x in br],"max_realized_drawdown_usd":float(np.max(peaks-eq)) if len(eq) else 0.,
-      "censored_positions":len(cens),"orders_submitted":orders,"unfilled_orders":unfilled,"partially_filled_orders":partial,
+      "censored_positions":len(cens),"censored_partial_realized_net_usd":censored_partial_net,
+      "orders_submitted":orders,"unfilled_orders":unfilled,"partially_filled_orders":partial,
       "unfilled_order_notional_usd":float(unfilled_usd),
       "assumed_sample_to_fill_delay_seconds":{"n":len(fill_delays),
         "median":float(np.median(fill_delays)) if fill_delays else None,
@@ -442,7 +451,7 @@ def portfolio(g,pairs,fs,t,start,end,fill_fraction,mode,pair_priority=None,initi
     sell_px,sell_dep=("ask","ad") if passive else ("bid","bd")
     pair_priority=pair_priority or {p:0. for p in pairs}
     cash=initial; reserve={}; pos={}; pending={}; cooldown={p:lo-10**9 for p in pairs}
-    trades=[]; reject=unfilled=orders=partial=0; unfilled_usd=0.; realized=0.; total_fees=0.; gross_mid_realized=0.
+    trades=[]; reject=unfilled=orders=partial=0; unfilled_usd=0.; realized=0.; total_fees=0.; realized_fees=0.; gross_mid_realized=0.
     equity_marks=[]; unmarked_equity_samples=0
     for i in range(lo,hi):
         for p,q in pos.items():
@@ -497,7 +506,7 @@ def portfolio(g,pairs,fs,t,start,end,fill_fraction,mode,pair_priority=None,initi
                 qty=min(q["qty"],amount/px); r=qty/q["qty"]; cost=q["cost"]*r; ef=q["fee_left"]*r; xf=qty*px*fee
                 leg_net=qty*px-xf-cost-ef; q["net"]+=leg_net; realized+=leg_net
                 q["fees"]+=xf; q["cost"]-=cost; q["fee_left"]-=ef; q["qty"]-=qty
-                total_fees+=xf
+                total_fees+=xf; realized_fees+=ef+xf
                 gross_mid_realized+=qty*float(f["mid"][i])-qty*q["entry_mid"]
                 q["exit_requested"]+=requested; q["exit_filled"]+=qty*px
                 q["execution_legs"].append({"side":"sell","signal_reason":g["exit_feature"],"signal_time":o["signal_time"],"fill_time":int(t[i]),
@@ -523,6 +532,10 @@ def portfolio(g,pairs,fs,t,start,end,fill_fraction,mode,pair_priority=None,initi
                       "exit_requested_usd":q["exit_requested"],"exit_filled_usd":q["exit_filled"],
                       "exit_fill_fraction_of_orders":q["exit_filled"]/q["exit_requested"] if q["exit_requested"] else 0.,
                       "execution_legs":q["execution_legs"],"net_usd":q["net"],"realized_net_usd":q["net"],"fees_usd":q["fees"],
+                       "entry_fee_usd":sum(leg["fee_usd"] for leg in q["execution_legs"] if leg["side"]=="buy"),
+                       "exit_fee_usd":sum(leg["fee_usd"] for leg in q["execution_legs"] if leg["side"]=="sell"),
+                       "gross_mid_edge_usd":q["exit_mid"]-q["entry_mid"]*q["entry_usd"]/q["entry_px"],
+                       "spread_cost_usd":q["exit_mid"]-q["entry_mid"]*q["entry_usd"]/q["entry_px"]-q["net"]-q["fees"],
                       "exit_reason":"|".join(leg["signal_reason"] for leg in q["execution_legs"] if leg["side"]=="sell"),
                       "data_quality":"2s_sample_fresh_quote_within_4s_l1_capped_assumption",
                       "gross_mid_usd":q["exit_mid"]-q["entry_mid"]*q["entry_usd"]/q["entry_px"]})
@@ -583,7 +596,9 @@ def portfolio(g,pairs,fs,t,start,end,fill_fraction,mode,pair_priority=None,initi
       "max_drawdown_usd":max_dd,"equity_mark_samples":len(equity_marks),
       "unmarked_equity_samples":unmarked_equity_samples,
       "drawdown_rule":"maximum peak-to-trough drawdown of sampled portfolio equity; open inventory marked at fresh bid less taker fee; timestamps with any active position lacking a fresh quote are skipped, so data-gap risk may be understated",
-      "fees_usd":total_fees,"gross_mid_usd":gross_mid_realized,
+      "fees_usd":total_fees,"fees_on_realized_trades_usd":realized_fees,
+      "gross_mid_usd":gross_mid_realized,
+      "spread_cost_usd":gross_mid_realized-realized-realized_fees,
       "spread_and_fee_drag_usd":gross_mid_realized-realized,
       "orders_submitted":orders,"capital_or_slot_rejections":reject,"unfilled_orders":unfilled,
       "partially_filled_orders":partial,"unfilled_order_notional_usd":unfilled_usd,
