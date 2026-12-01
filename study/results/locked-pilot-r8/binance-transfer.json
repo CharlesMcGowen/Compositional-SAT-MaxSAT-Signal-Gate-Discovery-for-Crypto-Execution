@@ -1,0 +1,1655 @@
+{
+  "venue": "Binance USD-M futures",
+  "test_window_utc": [
+    1795636800,
+    1795716000
+  ],
+  "license": "Binance Vision Terms v1.0 (last updated 2026-08-26) and CC BY-NC-SA 4.0; non-commercial research only",
+  "attribution": "Contains data from Binance Vision, accessed 2026-12-01. Licensed under CC BY-NC-SA 4.0.",
+  "data_limitation": "No historical BBO/bookTicker in this interval; no spread cap, queue, latency, fill or net P&L is evaluated.",
+  "pairs": {
+    "ETCUSD": {
+      "pair": "ETCUSD",
+      "symbol": "ETCUSDT",
+      "trades_in_window": 23540,
+      "first_trade_price": 5.819,
+      "last_trade_price": 5.95,
+      "depth_snapshots": 2640,
+      "expected_30s_snapshots": 2640,
+      "snapshot_coverage": 1.0,
+      "observed_bands_pct": [
+        -5.0,
+        -4.0,
+        -3.0,
+        -2.0,
+        -1.0,
+        -0.2,
+        0.2,
+        1.0,
+        2.0,
+        3.0,
+        4.0,
+        5.0
+      ],
+      "band_quality": [
+        {
+          "band_pct": -0.5,
+          "n": 0,
+          "distinct": 0,
+          "constant_fraction": null
+        },
+        {
+          "band_pct": 0.5,
+          "n": 0,
+          "distinct": 0,
+          "constant_fraction": null
+        },
+        {
+          "band_pct": -1.0,
+          "n": 2640,
+          "distinct": 2640,
+          "constant_fraction": 0.0
+        },
+        {
+          "band_pct": 1.0,
+          "n": 2640,
+          "distinct": 2640,
+          "constant_fraction": 0.0
+        },
+        {
+          "band_pct": -5.0,
+          "n": 2640,
+          "distinct": 2640,
+          "constant_fraction": 0.0
+        },
+        {
+          "band_pct": 5.0,
+          "n": 2640,
+          "distinct": 2640,
+          "constant_fraction": 0.0
+        }
+      ],
+      "missing_files": []
+    },
+    "ETHUSD": {
+      "pair": "ETHUSD",
+      "symbol": "ETHUSDT",
+      "trades_in_window": 961278,
+      "first_trade_price": 1683.68,
+      "last_trade_price": 1693.57,
+      "depth_snapshots": 2640,
+      "expected_30s_snapshots": 2640,
+      "snapshot_coverage": 1.0,
+      "observed_bands_pct": [
+        -5.0,
+        -4.0,
+        -3.0,
+        -2.0,
+        -1.0,
+        -0.2,
+        0.2,
+        1.0,
+        2.0,
+        3.0,
+        4.0,
+        5.0
+      ],
+      "band_quality": [
+        {
+          "band_pct": -0.5,
+          "n": 0,
+          "distinct": 0,
+          "constant_fraction": null
+        },
+        {
+          "band_pct": 0.5,
+          "n": 0,
+          "distinct": 0,
+          "constant_fraction": null
+        },
+        {
+          "band_pct": -1.0,
+          "n": 2640,
+          "distinct": 2640,
+          "constant_fraction": 0.0
+        },
+        {
+          "band_pct": 1.0,
+          "n": 2640,
+          "distinct": 2640,
+          "constant_fraction": 0.0
+        },
+        {
+          "band_pct": -5.0,
+          "n": 2640,
+          "distinct": 2640,
+          "constant_fraction": 0.0
+        },
+        {
+          "band_pct": 5.0,
+          "n": 2640,
+          "distinct": 2640,
+          "constant_fraction": 0.0
+        }
+      ],
+      "missing_files": []
+    },
+    "SHIBUSD": {
+      "pair": "SHIBUSD",
+      "symbol": "SHIBUSDT",
+      "trades_in_window": 0,
+      "first_trade_price": null,
+      "last_trade_price": null,
+      "depth_snapshots": 0,
+      "expected_30s_snapshots": 2640,
+      "snapshot_coverage": 0.0,
+      "observed_bands_pct": [],
+      "band_quality": [
+        {
+          "band_pct": -0.5,
+          "n": 0,
+          "distinct": 0,
+          "constant_fraction": null
+        },
+        {
+          "band_pct": 0.5,
+          "n": 0,
+          "distinct": 0,
+          "constant_fraction": null
+        },
+        {
+          "band_pct": -1.0,
+          "n": 0,
+          "distinct": 0,
+          "constant_fraction": null
+        },
+        {
+          "band_pct": 1.0,
+          "n": 0,
+          "distinct": 0,
+          "constant_fraction": null
+        },
+        {
+          "band_pct": -5.0,
+          "n": 0,
+          "distinct": 0,
+          "constant_fraction": null
+        },
+        {
+          "band_pct": 5.0,
+          "n": 0,
+          "distinct": 0,
+          "constant_fraction": null
+        }
+      ],
+      "missing_files": [
+        "/mnt/14tb/sabrina-model-data/research-v1/binance/raw/aggTrades/SHIBUSDT/SHIBUSDT-aggTrades-2026-11-25.zip",
+        "/mnt/14tb/sabrina-model-data/research-v1/binance/raw/bookDepth/SHIBUSDT/SHIBUSDT-bookDepth-2026-11-25.zip",
+        "/mnt/14tb/sabrina-model-data/research-v1/binance/raw/aggTrades/SHIBUSDT/SHIBUSDT-aggTrades-2026-11-26.zip",
+        "/mnt/14tb/sabrina-model-data/research-v1/binance/raw/bookDepth/SHIBUSDT/SHIBUSDT-bookDepth-2026-11-26.zip"
+      ]
+    },
+    "ATOMUSD": {
+      "pair": "ATOMUSD",
+      "symbol": "ATOMUSDT",
+      "trades_in_window": 33225,
+      "first_trade_price": 1.245,
+      "last_trade_price": 1.201,
+      "depth_snapshots": 2640,
+      "expected_30s_snapshots": 2640,
+      "snapshot_coverage": 1.0,
+      "observed_bands_pct": [
+        -5.0,
+        -4.0,
+        -3.0,
+        -2.0,
+        -1.0,
+        -0.2,
+        0.2,
+        1.0,
+        2.0,
+        3.0,
+        4.0,
+        5.0
+      ],
+      "band_quality": [
+        {
+          "band_pct": -0.5,
+          "n": 0,
+          "distinct": 0,
+          "constant_fraction": null
+        },
+        {
+          "band_pct": 0.5,
+          "n": 0,
+          "distinct": 0,
+          "constant_fraction": null
+        },
+        {
+          "band_pct": -1.0,
+          "n": 2640,
+          "distinct": 2640,
+          "constant_fraction": 0.0
+        },
+        {
+          "band_pct": 1.0,
+          "n": 2640,
+          "distinct": 2640,
+          "constant_fraction": 0.0
+        },
+        {
+          "band_pct": -5.0,
+          "n": 2640,
+          "distinct": 2640,
+          "constant_fraction": 0.0
+        },
+        {
+          "band_pct": 5.0,
+          "n": 2640,
+          "distinct": 2640,
+          "constant_fraction": 0.0
+        }
+      ],
+      "missing_files": []
+    },
+    "XDGUSD": {
+      "pair": "XDGUSD",
+      "symbol": "DOGEUSDT",
+      "trades_in_window": 81138,
+      "first_trade_price": 0.05576,
+      "last_trade_price": 0.05685,
+      "depth_snapshots": 2640,
+      "expected_30s_snapshots": 2640,
+      "snapshot_coverage": 1.0,
+      "observed_bands_pct": [
+        -5.0,
+        -4.0,
+        -3.0,
+        -2.0,
+        -1.0,
+        -0.2,
+        0.2,
+        1.0,
+        2.0,
+        3.0,
+        4.0,
+        5.0
+      ],
+      "band_quality": [
+        {
+          "band_pct": -0.5,
+          "n": 0,
+          "distinct": 0,
+          "constant_fraction": null
+        },
+        {
+          "band_pct": 0.5,
+          "n": 0,
+          "distinct": 0,
+          "constant_fraction": null
+        },
+        {
+          "band_pct": -1.0,
+          "n": 2640,
+          "distinct": 2640,
+          "constant_fraction": 0.0
+        },
+        {
+          "band_pct": 1.0,
+          "n": 2640,
+          "distinct": 2640,
+          "constant_fraction": 0.0
+        },
+        {
+          "band_pct": -5.0,
+          "n": 2640,
+          "distinct": 2640,
+          "constant_fraction": 0.0
+        },
+        {
+          "band_pct": 5.0,
+          "n": 2640,
+          "distinct": 2640,
+          "constant_fraction": 0.0
+        }
+      ],
+      "missing_files": []
+    }
+  },
+  "selected_gate_transfer": {
+    "grammar": {
+      "selected_status": "diagnostic_fallback_no_train_gate_met_eligibility",
+      "evidence_eligible_on_Kraken": false,
+      "gate_id": "e65d4058c9ea",
+      "gate": {
+        "flow_window_s": 10,
+        "flow_threshold": 0.2,
+        "depth_threshold": null,
+        "entry_slope_threshold": 0.08,
+        "spread_cap_bps": 60,
+        "exit_feature": "flow30",
+        "exit_threshold": -0.5
+      },
+      "pairs": [
+        {
+          "pair": "ETCUSD",
+          "buy_pulses": 8,
+          "closed_trade_price_responses": 8,
+          "unclosed_at_end": 0,
+          "gross_trade_price_returns": [
+            0.002226408631615051,
+            -0.002046035805626678,
+            0.0006687844841999357,
+            -0.0008468834688346583,
+            -0.0001686909581647411,
+            -0.00016886187098941186,
+            0.003597122302158251,
+            -0.00033846674564219636
+          ],
+          "trades": [
+            {
+              "signal_time": 1795639772.0,
+              "fill_time": 1795639775.561,
+              "entry_trade_price": 5.839,
+              "flow_ratio": 0.9893616274327033,
+              "depth_log_ratio": 0.2590444506209118,
+              "depth_slope_30s": 0.10506994130453881,
+              "spread_cap_applied": false,
+              "exit_signal_time": 1795639983.0,
+              "exit_trade_time": 1795639985.425,
+              "exit_trade_price": 5.852,
+              "gross_trade_price_return": 0.002226408631615051
+            },
+            {
+              "signal_time": 1795642082.0,
+              "fill_time": 1795642082.069,
+              "entry_trade_price": 5.865,
+              "flow_ratio": 0.5344521341872093,
+              "depth_log_ratio": 0.22486104530051515,
+              "depth_slope_30s": 0.13251739835838827,
+              "spread_cap_applied": false,
+              "exit_signal_time": 1795642171.0,
+              "exit_trade_time": 1795642186.193,
+              "exit_trade_price": 5.853,
+              "gross_trade_price_return": -0.002046035805626678
+            },
+            {
+              "signal_time": 1795660382.0,
+              "fill_time": 1795660383.593,
+              "entry_trade_price": 5.981,
+              "flow_ratio": 0.5877549376744837,
+              "depth_log_ratio": 0.31704022590761,
+              "depth_slope_30s": 0.12675187031464755,
+              "spread_cap_applied": false,
+              "exit_signal_time": 1795660591.0,
+              "exit_trade_time": 1795660591.294,
+              "exit_trade_price": 5.985,
+              "gross_trade_price_return": 0.0006687844841999357
+            },
+            {
+              "signal_time": 1795675292.0,
+              "fill_time": 1795675294.086,
+              "entry_trade_price": 5.904,
+              "flow_ratio": 0.9723258082593625,
+              "depth_log_ratio": 0.35036028820582243,
+              "depth_slope_30s": 0.09022621274821796,
+              "spread_cap_applied": false,
+              "exit_signal_time": 1795675321.0,
+              "exit_trade_time": 1795675332.203,
+              "exit_trade_price": 5.899,
+              "gross_trade_price_return": -0.0008468834688346583
+            },
+            {
+              "signal_time": 1795688131.0,
+              "fill_time": 1795688135.294,
+              "entry_trade_price": 5.928,
+              "flow_ratio": 0.91057552937901,
+              "depth_log_ratio": 0.21949301725001194,
+              "depth_slope_30s": 0.09323393583076392,
+              "spread_cap_applied": false,
+              "exit_signal_time": 1795688191.0,
+              "exit_trade_time": 1795688192.166,
+              "exit_trade_price": 5.927,
+              "gross_trade_price_return": -0.0001686909581647411
+            },
+            {
+              "signal_time": 1795693262.0,
+              "fill_time": 1795693270.978,
+              "entry_trade_price": 5.922,
+              "flow_ratio": 0.9203339877281319,
+              "depth_log_ratio": 0.37869798740356814,
+              "depth_slope_30s": 0.12907912841876518,
+              "spread_cap_applied": false,
+              "exit_signal_time": 1795693291.0,
+              "exit_trade_time": 1795693296.562,
+              "exit_trade_price": 5.921,
+              "gross_trade_price_return": -0.00016886187098941186
+            },
+            {
+              "signal_time": 1795705772.0,
+              "fill_time": 1795705774.449,
+              "entry_trade_price": 5.838,
+              "flow_ratio": 0.2140498500745331,
+              "depth_log_ratio": 0.1262346218215292,
+              "depth_slope_30s": 0.22061648839201695,
+              "spread_cap_applied": false,
+              "exit_signal_time": 1795705923.0,
+              "exit_trade_time": 1795705924.181,
+              "exit_trade_price": 5.859,
+              "gross_trade_price_return": 0.003597122302158251
+            },
+            {
+              "signal_time": 1795711112.0,
+              "fill_time": 1795711113.584,
+              "entry_trade_price": 5.909,
+              "flow_ratio": 0.49663448160648305,
+              "depth_log_ratio": 0.19227092401415732,
+              "depth_slope_30s": 0.09276905667593878,
+              "spread_cap_applied": false,
+              "exit_signal_time": 1795711142.0,
+              "exit_trade_time": 1795711146.385,
+              "exit_trade_price": 5.907,
+              "gross_trade_price_return": -0.00033846674564219636
+            }
+          ],
+          "spread_cap_checked": false,
+          "limitation": "partial-condition transfer diagnostic only: the entry slope is applied where available, but the Kraken spread-cap condition cannot be evaluated because historical BBO is unavailable. Binance depth bands differ from Kraken L1; prices are prints; fills, latency, fees and net P&L are not validated. These are not exact gate executions."
+        },
+        {
+          "pair": "ETHUSD",
+          "buy_pulses": 14,
+          "closed_trade_price_responses": 14,
+          "unclosed_at_end": 0,
+          "gross_trade_price_returns": [
+            0.00219481667348842,
+            -0.00039719002875171494,
+            0.0006515391130776926,
+            -0.0006500836243934494,
+            -0.0013563480035146958,
+            -0.0015721603956897479,
+            -5.929263881876423e-06,
+            -0.0009840769239888303,
+            0.0004697978694667704,
+            -0.0008284079292151247,
+            -0.000785246737416978,
+            -0.0007737743650324536,
+            0.004188624764575488,
+            -0.000761308979314812
+          ],
+          "trades": [
+            {
+              "signal_time": 1795641722.0,
+              "fill_time": 1795641722.281,
+              "entry_trade_price": 1685.79,
+              "flow_ratio": 0.41631155981578494,
+              "depth_log_ratio": 0.10641663973458468,
+              "depth_slope_30s": 0.2725361394891651,
+              "spread_cap_applied": false,
+              "exit_signal_time": 1795642290.0,
+              "exit_trade_time": 1795642290.288,
+              "exit_trade_price": 1689.49,
+              "gross_trade_price_return": 0.00219481667348842
+            },
+            {
+              "signal_time": 1795647452.0,
+              "fill_time": 1795647452.504,
+              "entry_trade_price": 1686.85,
+              "flow_ratio": 0.5224176896571092,
+              "depth_log_ratio": -0.040034575119434944,
+              "depth_slope_30s": 0.09527203834592365,
+              "spread_cap_applied": false,
+              "exit_signal_time": 1795647542.0,
+              "exit_trade_time": 1795647542.582,
+              "exit_trade_price": 1686.18,
+              "gross_trade_price_return": -0.00039719002875171494
+            },
+            {
+              "signal_time": 1795648534.0,
+              "fill_time": 1795648534.302,
+              "entry_trade_price": 1688.31,
+              "flow_ratio": 0.8402704410447902,
+              "depth_log_ratio": -0.0569486344252163,
+              "depth_slope_30s": 0.16616757387412004,
+              "spread_cap_applied": false,
+              "exit_signal_time": 1795648622.0,
+              "exit_trade_time": 1795648622.284,
+              "exit_trade_price": 1689.41,
+              "gross_trade_price_return": 0.0006515391130776926
+            },
+            {
+              "signal_time": 1795650334.0,
+              "fill_time": 1795650334.529,
+              "entry_trade_price": 1692.09,
+              "flow_ratio": 0.22592821586212583,
+              "depth_log_ratio": 0.028553695016335853,
+              "depth_slope_30s": 0.22156161947842629,
+              "spread_cap_applied": false,
+              "exit_signal_time": 1795650542.0,
+              "exit_trade_time": 1795650542.83,
+              "exit_trade_price": 1690.99,
+              "gross_trade_price_return": -0.0006500836243934494
+            },
+            {
+              "signal_time": 1795653961.0,
+              "fill_time": 1795653961.158,
+              "entry_trade_price": 1695.73,
+              "flow_ratio": 0.5623793972418697,
+              "depth_log_ratio": 0.17574320679693423,
+              "depth_slope_30s": 0.22048670086032582,
+              "spread_cap_applied": false,
+              "exit_signal_time": 1795654443.0,
+              "exit_trade_time": 1795654443.406,
+              "exit_trade_price": 1693.43,
+              "gross_trade_price_return": -0.0013563480035146958
+            },
+            {
+              "signal_time": 1795671842.0,
+              "fill_time": 1795671842.001,
+              "entry_trade_price": 1698.3,
+              "flow_ratio": 0.7093166274137316,
+              "depth_log_ratio": 0.16408784699190457,
+              "depth_slope_30s": 0.1667914769523791,
+              "spread_cap_applied": false,
+              "exit_signal_time": 1795671932.0,
+              "exit_trade_time": 1795671932.001,
+              "exit_trade_price": 1695.63,
+              "gross_trade_price_return": -0.0015721603956897479
+            },
+            {
+              "signal_time": 1795676162.0,
+              "fill_time": 1795676162.345,
+              "entry_trade_price": 1686.55,
+              "flow_ratio": 0.36409706660360136,
+              "depth_log_ratio": -0.05936269877012513,
+              "depth_slope_30s": 0.1468078364019874,
+              "spread_cap_applied": false,
+              "exit_signal_time": 1795676371.0,
+              "exit_trade_time": 1795676372.963,
+              "exit_trade_price": 1686.54,
+              "gross_trade_price_return": -5.929263881876423e-06
+            },
+            {
+              "signal_time": 1795676581.0,
+              "fill_time": 1795676581.83,
+              "entry_trade_price": 1686.86,
+              "flow_ratio": 0.41090192735808034,
+              "depth_log_ratio": -0.03920006450864035,
+              "depth_slope_30s": 0.0817145006056009,
+              "spread_cap_applied": false,
+              "exit_signal_time": 1795677001.0,
+              "exit_trade_time": 1795677001.187,
+              "exit_trade_price": 1685.2,
+              "gross_trade_price_return": -0.0009840769239888303
+            },
+            {
+              "signal_time": 1795687771.0,
+              "fill_time": 1795687771.226,
+              "entry_trade_price": 1702.86,
+              "flow_ratio": 0.35628125440201436,
+              "depth_log_ratio": 0.1844429384237571,
+              "depth_slope_30s": 0.09225534343224072,
+              "spread_cap_applied": false,
+              "exit_signal_time": 1795687891.0,
+              "exit_trade_time": 1795687891.838,
+              "exit_trade_price": 1703.66,
+              "gross_trade_price_return": 0.0004697978694667704
+            },
+            {
+              "signal_time": 1795695692.0,
+              "fill_time": 1795695692.057,
+              "entry_trade_price": 1702.06,
+              "flow_ratio": 0.8168584278204146,
+              "depth_log_ratio": 0.08456251828050726,
+              "depth_slope_30s": 0.08865656789494074,
+              "spread_cap_applied": false,
+              "exit_signal_time": 1795696231.0,
+              "exit_trade_time": 1795696231.038,
+              "exit_trade_price": 1700.65,
+              "gross_trade_price_return": -0.0008284079292151247
+            },
+            {
+              "signal_time": 1795699322.0,
+              "fill_time": 1795699322.428,
+              "entry_trade_price": 1706.47,
+              "flow_ratio": 0.4862394720080244,
+              "depth_log_ratio": -0.08093358773616208,
+              "depth_slope_30s": 0.1383096810693968,
+              "spread_cap_applied": false,
+              "exit_signal_time": 1795699504.0,
+              "exit_trade_time": 1795699504.009,
+              "exit_trade_price": 1705.13,
+              "gross_trade_price_return": -0.000785246737416978
+            },
+            {
+              "signal_time": 1795708562.0,
+              "fill_time": 1795708562.025,
+              "entry_trade_price": 1693.0,
+              "flow_ratio": 0.20960554250394522,
+              "depth_log_ratio": 0.1776313909772923,
+              "depth_slope_30s": 0.1322346120045662,
+              "spread_cap_applied": false,
+              "exit_signal_time": 1795708771.0,
+              "exit_trade_time": 1795708771.205,
+              "exit_trade_price": 1691.69,
+              "gross_trade_price_return": -0.0007737743650324536
+            },
+            {
+              "signal_time": 1795711022.0,
+              "fill_time": 1795711022.023,
+              "entry_trade_price": 1683.13,
+              "flow_ratio": 0.5108045572949624,
+              "depth_log_ratio": 0.36129483476661756,
+              "depth_slope_30s": 0.09281511224347516,
+              "spread_cap_applied": false,
+              "exit_signal_time": 1795711592.0,
+              "exit_trade_time": 1795711592.3,
+              "exit_trade_price": 1690.18,
+              "gross_trade_price_return": 0.004188624764575488
+            },
+            {
+              "signal_time": 1795713572.0,
+              "fill_time": 1795713572.027,
+              "entry_trade_price": 1694.45,
+              "flow_ratio": 0.9288429055251538,
+              "depth_log_ratio": 0.006064721529692004,
+              "depth_slope_30s": 0.1775995881962143,
+              "spread_cap_applied": false,
+              "exit_signal_time": 1795713691.0,
+              "exit_trade_time": 1795713691.247,
+              "exit_trade_price": 1693.16,
+              "gross_trade_price_return": -0.000761308979314812
+            }
+          ],
+          "spread_cap_checked": false,
+          "limitation": "partial-condition transfer diagnostic only: the entry slope is applied where available, but the Kraken spread-cap condition cannot be evaluated because historical BBO is unavailable. Binance depth bands differ from Kraken L1; prices are prints; fills, latency, fees and net P&L are not validated. These are not exact gate executions."
+        },
+        {
+          "pair": "SHIBUSD",
+          "buy_pulses": 0,
+          "closed_trade_price_responses": 0,
+          "unclosed_at_end": 0,
+          "gross_trade_price_returns": [],
+          "trades": [],
+          "spread_cap_checked": false,
+          "limitation": "partial-condition transfer diagnostic only: the entry slope is applied where available, but the Kraken spread-cap condition cannot be evaluated because historical BBO is unavailable. Binance depth bands differ from Kraken L1; prices are prints; fills, latency, fees and net P&L are not validated. These are not exact gate executions."
+        },
+        {
+          "pair": "ATOMUSD",
+          "buy_pulses": 12,
+          "closed_trade_price_responses": 12,
+          "unclosed_at_end": 0,
+          "gross_trade_price_returns": [
+            -0.0008012820512819374,
+            -0.000803858520900258,
+            0.0008097165991902688,
+            0.0,
+            0.0,
+            0.0024154589371980784,
+            -0.004796163069544224,
+            0.0008196721311475308,
+            -0.0008264462809915996,
+            0.0,
+            0.0008257638315440907,
+            0.0016906170752324368
+          ],
+          "trades": [
+            {
+              "signal_time": 1795637762.0,
+              "fill_time": 1795637762.114,
+              "entry_trade_price": 1.248,
+              "flow_ratio": 0.9881304971319866,
+              "depth_log_ratio": 0.16823135485094123,
+              "depth_slope_30s": 0.13048583900916483,
+              "spread_cap_applied": false,
+              "exit_signal_time": 1795637822.0,
+              "exit_trade_time": 1795637824.12,
+              "exit_trade_price": 1.247,
+              "gross_trade_price_return": -0.0008012820512819374
+            },
+            {
+              "signal_time": 1795641812.0,
+              "fill_time": 1795641812.849,
+              "entry_trade_price": 1.244,
+              "flow_ratio": 0.9699320012207607,
+              "depth_log_ratio": 0.056484230414485304,
+              "depth_slope_30s": 0.13697152780236962,
+              "spread_cap_applied": false,
+              "exit_signal_time": 1795641871.0,
+              "exit_trade_time": 1795641873.42,
+              "exit_trade_price": 1.243,
+              "gross_trade_price_return": -0.000803858520900258
+            },
+            {
+              "signal_time": 1795650542.0,
+              "fill_time": 1795650547.532,
+              "entry_trade_price": 1.235,
+              "flow_ratio": 0.8435484141852289,
+              "depth_log_ratio": 0.18977868314593868,
+              "depth_slope_30s": 0.11950788904709723,
+              "spread_cap_applied": false,
+              "exit_signal_time": 1795650571.0,
+              "exit_trade_time": 1795650578.055,
+              "exit_trade_price": 1.236,
+              "gross_trade_price_return": 0.0008097165991902688
+            },
+            {
+              "signal_time": 1795652551.0,
+              "fill_time": 1795652553.949,
+              "entry_trade_price": 1.238,
+              "flow_ratio": 0.702335971266581,
+              "depth_log_ratio": 0.07365424280140245,
+              "depth_slope_30s": 0.10860293358565182,
+              "spread_cap_applied": false,
+              "exit_signal_time": 1795652671.0,
+              "exit_trade_time": 1795652689.458,
+              "exit_trade_price": 1.238,
+              "gross_trade_price_return": 0.0
+            },
+            {
+              "signal_time": 1795663951.0,
+              "fill_time": 1795663951.224,
+              "entry_trade_price": 1.238,
+              "flow_ratio": 0.9974120202034266,
+              "depth_log_ratio": 0.11139026320678645,
+              "depth_slope_30s": 0.08675094398248555,
+              "spread_cap_applied": false,
+              "exit_signal_time": 1795664011.0,
+              "exit_trade_time": 1795664012.355,
+              "exit_trade_price": 1.238,
+              "gross_trade_price_return": 0.0
+            },
+            {
+              "signal_time": 1795676491.0,
+              "fill_time": 1795676491.192,
+              "entry_trade_price": 1.242,
+              "flow_ratio": 0.9674789360324093,
+              "depth_log_ratio": 0.20026665457676837,
+              "depth_slope_30s": 0.1293218618060833,
+              "spread_cap_applied": false,
+              "exit_signal_time": 1795676730.0,
+              "exit_trade_time": 1795676730.929,
+              "exit_trade_price": 1.245,
+              "gross_trade_price_return": 0.0024154589371980784
+            },
+            {
+              "signal_time": 1795680062.0,
+              "fill_time": 1795680066.439,
+              "entry_trade_price": 1.251,
+              "flow_ratio": 0.9586046014851299,
+              "depth_log_ratio": 0.33106690828994983,
+              "depth_slope_30s": 0.2063185706189008,
+              "spread_cap_applied": false,
+              "exit_signal_time": 1795680151.0,
+              "exit_trade_time": 1795680151.729,
+              "exit_trade_price": 1.245,
+              "gross_trade_price_return": -0.004796163069544224
+            },
+            {
+              "signal_time": 1795688762.0,
+              "fill_time": 1795688762.031,
+              "entry_trade_price": 1.22,
+              "flow_ratio": 0.44842875681174454,
+              "depth_log_ratio": 0.44549077355129774,
+              "depth_slope_30s": 0.1896156527688378,
+              "spread_cap_applied": false,
+              "exit_signal_time": 1795689154.0,
+              "exit_trade_time": 1795689163.326,
+              "exit_trade_price": 1.221,
+              "gross_trade_price_return": 0.0008196721311475308
+            },
+            {
+              "signal_time": 1795690172.0,
+              "fill_time": 1795690172.558,
+              "entry_trade_price": 1.21,
+              "flow_ratio": 0.8288776731896623,
+              "depth_log_ratio": 0.22898600121061516,
+              "depth_slope_30s": 0.14648040404485435,
+              "spread_cap_applied": false,
+              "exit_signal_time": 1795690351.0,
+              "exit_trade_time": 1795690353.233,
+              "exit_trade_price": 1.209,
+              "gross_trade_price_return": -0.0008264462809915996
+            },
+            {
+              "signal_time": 1795690862.0,
+              "fill_time": 1795690862.239,
+              "entry_trade_price": 1.209,
+              "flow_ratio": 0.7715354162555926,
+              "depth_log_ratio": 0.19691210243030846,
+              "depth_slope_30s": 0.19097127058200924,
+              "spread_cap_applied": false,
+              "exit_signal_time": 1795690923.0,
+              "exit_trade_time": 1795690923.718,
+              "exit_trade_price": 1.209,
+              "gross_trade_price_return": 0.0
+            },
+            {
+              "signal_time": 1795693142.0,
+              "fill_time": 1795693145.456,
+              "entry_trade_price": 1.211,
+              "flow_ratio": 0.6050554798931578,
+              "depth_log_ratio": 0.2812830668641313,
+              "depth_slope_30s": 0.1419764924452388,
+              "spread_cap_applied": false,
+              "exit_signal_time": 1795693351.0,
+              "exit_trade_time": 1795693353.051,
+              "exit_trade_price": 1.212,
+              "gross_trade_price_return": 0.0008257638315440907
+            },
+            {
+              "signal_time": 1795706342.0,
+              "fill_time": 1795706342.633,
+              "entry_trade_price": 1.183,
+              "flow_ratio": 0.9999667810259524,
+              "depth_log_ratio": 0.010235238469650633,
+              "depth_slope_30s": 0.08453823594394383,
+              "spread_cap_applied": false,
+              "exit_signal_time": 1795706522.0,
+              "exit_trade_time": 1795706524.119,
+              "exit_trade_price": 1.185,
+              "gross_trade_price_return": 0.0016906170752324368
+            }
+          ],
+          "spread_cap_checked": false,
+          "limitation": "partial-condition transfer diagnostic only: the entry slope is applied where available, but the Kraken spread-cap condition cannot be evaluated because historical BBO is unavailable. Binance depth bands differ from Kraken L1; prices are prints; fills, latency, fees and net P&L are not validated. These are not exact gate executions."
+        },
+        {
+          "pair": "XDGUSD",
+          "buy_pulses": 8,
+          "closed_trade_price_responses": 8,
+          "unclosed_at_end": 0,
+          "gross_trade_price_returns": [
+            -0.0010741138560687036,
+            -0.00017966223499821243,
+            0.0007103534008168211,
+            -0.0008788890841976427,
+            -0.0010559662090814381,
+            -0.00017630465444284926,
+            0.0005281690140843676,
+            0.0016042780748664054
+          ],
+          "trades": [
+            {
+              "signal_time": 1795637822.0,
+              "fill_time": 1795637822.3,
+              "entry_trade_price": 0.05586,
+              "flow_ratio": 0.8868979019070763,
+              "depth_log_ratio": 0.06808563781230852,
+              "depth_slope_30s": 0.08767479580329965,
+              "spread_cap_applied": false,
+              "exit_signal_time": 1795638451.0,
+              "exit_trade_time": 1795638451.63,
+              "exit_trade_price": 0.0558,
+              "gross_trade_price_return": -0.0010741138560687036
+            },
+            {
+              "signal_time": 1795639472.0,
+              "fill_time": 1795639475.57,
+              "entry_trade_price": 0.05566,
+              "flow_ratio": 0.2497996418875866,
+              "depth_log_ratio": 0.054154694994372456,
+              "depth_slope_30s": 0.1486348752154584,
+              "spread_cap_applied": false,
+              "exit_signal_time": 1795639504.0,
+              "exit_trade_time": 1795639505.065,
+              "exit_trade_price": 0.05565,
+              "gross_trade_price_return": -0.00017966223499821243
+            },
+            {
+              "signal_time": 1795654322.0,
+              "fill_time": 1795654322.146,
+              "entry_trade_price": 0.05631,
+              "flow_ratio": 0.7221354913762967,
+              "depth_log_ratio": 0.21936563790544977,
+              "depth_slope_30s": 0.1298778476873499,
+              "spread_cap_applied": false,
+              "exit_signal_time": 1795654382.0,
+              "exit_trade_time": 1795654383.181,
+              "exit_trade_price": 0.05635,
+              "gross_trade_price_return": 0.0007103534008168211
+            },
+            {
+              "signal_time": 1795666921.0,
+              "fill_time": 1795666922.894,
+              "entry_trade_price": 0.05689,
+              "flow_ratio": 0.49598954879185553,
+              "depth_log_ratio": 0.25205948742214745,
+              "depth_slope_30s": 0.08810934819778271,
+              "spread_cap_applied": false,
+              "exit_signal_time": 1795666951.0,
+              "exit_trade_time": 1795666957.583,
+              "exit_trade_price": 0.05684,
+              "gross_trade_price_return": -0.0008788890841976427
+            },
+            {
+              "signal_time": 1795669322.0,
+              "fill_time": 1795669323.299,
+              "entry_trade_price": 0.05682,
+              "flow_ratio": 0.9998391894365419,
+              "depth_log_ratio": 0.21346482825294485,
+              "depth_slope_30s": 0.13448875048875716,
+              "spread_cap_applied": false,
+              "exit_signal_time": 1795669351.0,
+              "exit_trade_time": 1795669351.243,
+              "exit_trade_price": 0.05676,
+              "gross_trade_price_return": -0.0010559662090814381
+            },
+            {
+              "signal_time": 1795683422.0,
+              "fill_time": 1795683422.529,
+              "entry_trade_price": 0.05672,
+              "flow_ratio": 0.5645700348851234,
+              "depth_log_ratio": 0.10735429259891811,
+              "depth_slope_30s": 0.11400141038410343,
+              "spread_cap_applied": false,
+              "exit_signal_time": 1795683571.0,
+              "exit_trade_time": 1795683572.33,
+              "exit_trade_price": 0.05671,
+              "gross_trade_price_return": -0.00017630465444284926
+            },
+            {
+              "signal_time": 1795693262.0,
+              "fill_time": 1795693262.586,
+              "entry_trade_price": 0.0568,
+              "flow_ratio": 0.9542740392993495,
+              "depth_log_ratio": 0.09968088197782331,
+              "depth_slope_30s": 0.08918245554536183,
+              "spread_cap_applied": false,
+              "exit_signal_time": 1795693471.0,
+              "exit_trade_time": 1795693472.276,
+              "exit_trade_price": 0.05683,
+              "gross_trade_price_return": 0.0005281690140843676
+            },
+            {
+              "signal_time": 1795706162.0,
+              "fill_time": 1795706162.04,
+              "entry_trade_price": 0.0561,
+              "flow_ratio": 0.3577661334222502,
+              "depth_log_ratio": -0.10060302810470119,
+              "depth_slope_30s": 0.14310026272592052,
+              "spread_cap_applied": false,
+              "exit_signal_time": 1795706312.0,
+              "exit_trade_time": 1795706313.638,
+              "exit_trade_price": 0.05619,
+              "gross_trade_price_return": 0.0016042780748664054
+            }
+          ],
+          "spread_cap_checked": false,
+          "limitation": "partial-condition transfer diagnostic only: the entry slope is applied where available, but the Kraken spread-cap condition cannot be evaluated because historical BBO is unavailable. Binance depth bands differ from Kraken L1; prices are prints; fills, latency, fees and net P&L are not validated. These are not exact gate executions."
+        }
+      ],
+      "closed_responses": 42,
+      "mean_gross_trade_price_return": 2.678504382612798e-05,
+      "median_gross_trade_price_return": -0.00017258326271613056,
+      "win_fraction_before_costs": 0.35714285714285715,
+      "spread_cap_checked": false
+    },
+    "moe": {
+      "selected_status": "diagnostic_fallback_no_train_gate_met_eligibility",
+      "evidence_eligible_on_Kraken": false,
+      "gate_id": "e65d4058c9ea",
+      "gate": {
+        "flow_window_s": 10,
+        "flow_threshold": 0.2,
+        "depth_threshold": null,
+        "entry_slope_threshold": 0.08,
+        "spread_cap_bps": 60,
+        "exit_feature": "flow30",
+        "exit_threshold": -0.5
+      },
+      "pairs": [
+        {
+          "pair": "ETCUSD",
+          "buy_pulses": 8,
+          "closed_trade_price_responses": 8,
+          "unclosed_at_end": 0,
+          "gross_trade_price_returns": [
+            0.002226408631615051,
+            -0.002046035805626678,
+            0.0006687844841999357,
+            -0.0008468834688346583,
+            -0.0001686909581647411,
+            -0.00016886187098941186,
+            0.003597122302158251,
+            -0.00033846674564219636
+          ],
+          "trades": [
+            {
+              "signal_time": 1795639772.0,
+              "fill_time": 1795639775.561,
+              "entry_trade_price": 5.839,
+              "flow_ratio": 0.9893616274327033,
+              "depth_log_ratio": 0.2590444506209118,
+              "depth_slope_30s": 0.10506994130453881,
+              "spread_cap_applied": false,
+              "exit_signal_time": 1795639983.0,
+              "exit_trade_time": 1795639985.425,
+              "exit_trade_price": 5.852,
+              "gross_trade_price_return": 0.002226408631615051
+            },
+            {
+              "signal_time": 1795642082.0,
+              "fill_time": 1795642082.069,
+              "entry_trade_price": 5.865,
+              "flow_ratio": 0.5344521341872093,
+              "depth_log_ratio": 0.22486104530051515,
+              "depth_slope_30s": 0.13251739835838827,
+              "spread_cap_applied": false,
+              "exit_signal_time": 1795642171.0,
+              "exit_trade_time": 1795642186.193,
+              "exit_trade_price": 5.853,
+              "gross_trade_price_return": -0.002046035805626678
+            },
+            {
+              "signal_time": 1795660382.0,
+              "fill_time": 1795660383.593,
+              "entry_trade_price": 5.981,
+              "flow_ratio": 0.5877549376744837,
+              "depth_log_ratio": 0.31704022590761,
+              "depth_slope_30s": 0.12675187031464755,
+              "spread_cap_applied": false,
+              "exit_signal_time": 1795660591.0,
+              "exit_trade_time": 1795660591.294,
+              "exit_trade_price": 5.985,
+              "gross_trade_price_return": 0.0006687844841999357
+            },
+            {
+              "signal_time": 1795675292.0,
+              "fill_time": 1795675294.086,
+              "entry_trade_price": 5.904,
+              "flow_ratio": 0.9723258082593625,
+              "depth_log_ratio": 0.35036028820582243,
+              "depth_slope_30s": 0.09022621274821796,
+              "spread_cap_applied": false,
+              "exit_signal_time": 1795675321.0,
+              "exit_trade_time": 1795675332.203,
+              "exit_trade_price": 5.899,
+              "gross_trade_price_return": -0.0008468834688346583
+            },
+            {
+              "signal_time": 1795688131.0,
+              "fill_time": 1795688135.294,
+              "entry_trade_price": 5.928,
+              "flow_ratio": 0.91057552937901,
+              "depth_log_ratio": 0.21949301725001194,
+              "depth_slope_30s": 0.09323393583076392,
+              "spread_cap_applied": false,
+              "exit_signal_time": 1795688191.0,
+              "exit_trade_time": 1795688192.166,
+              "exit_trade_price": 5.927,
+              "gross_trade_price_return": -0.0001686909581647411
+            },
+            {
+              "signal_time": 1795693262.0,
+              "fill_time": 1795693270.978,
+              "entry_trade_price": 5.922,
+              "flow_ratio": 0.9203339877281319,
+              "depth_log_ratio": 0.37869798740356814,
+              "depth_slope_30s": 0.12907912841876518,
+              "spread_cap_applied": false,
+              "exit_signal_time": 1795693291.0,
+              "exit_trade_time": 1795693296.562,
+              "exit_trade_price": 5.921,
+              "gross_trade_price_return": -0.00016886187098941186
+            },
+            {
+              "signal_time": 1795705772.0,
+              "fill_time": 1795705774.449,
+              "entry_trade_price": 5.838,
+              "flow_ratio": 0.2140498500745331,
+              "depth_log_ratio": 0.1262346218215292,
+              "depth_slope_30s": 0.22061648839201695,
+              "spread_cap_applied": false,
+              "exit_signal_time": 1795705923.0,
+              "exit_trade_time": 1795705924.181,
+              "exit_trade_price": 5.859,
+              "gross_trade_price_return": 0.003597122302158251
+            },
+            {
+              "signal_time": 1795711112.0,
+              "fill_time": 1795711113.584,
+              "entry_trade_price": 5.909,
+              "flow_ratio": 0.49663448160648305,
+              "depth_log_ratio": 0.19227092401415732,
+              "depth_slope_30s": 0.09276905667593878,
+              "spread_cap_applied": false,
+              "exit_signal_time": 1795711142.0,
+              "exit_trade_time": 1795711146.385,
+              "exit_trade_price": 5.907,
+              "gross_trade_price_return": -0.00033846674564219636
+            }
+          ],
+          "spread_cap_checked": false,
+          "limitation": "partial-condition transfer diagnostic only: the entry slope is applied where available, but the Kraken spread-cap condition cannot be evaluated because historical BBO is unavailable. Binance depth bands differ from Kraken L1; prices are prints; fills, latency, fees and net P&L are not validated. These are not exact gate executions."
+        },
+        {
+          "pair": "ETHUSD",
+          "buy_pulses": 14,
+          "closed_trade_price_responses": 14,
+          "unclosed_at_end": 0,
+          "gross_trade_price_returns": [
+            0.00219481667348842,
+            -0.00039719002875171494,
+            0.0006515391130776926,
+            -0.0006500836243934494,
+            -0.0013563480035146958,
+            -0.0015721603956897479,
+            -5.929263881876423e-06,
+            -0.0009840769239888303,
+            0.0004697978694667704,
+            -0.0008284079292151247,
+            -0.000785246737416978,
+            -0.0007737743650324536,
+            0.004188624764575488,
+            -0.000761308979314812
+          ],
+          "trades": [
+            {
+              "signal_time": 1795641722.0,
+              "fill_time": 1795641722.281,
+              "entry_trade_price": 1685.79,
+              "flow_ratio": 0.41631155981578494,
+              "depth_log_ratio": 0.10641663973458468,
+              "depth_slope_30s": 0.2725361394891651,
+              "spread_cap_applied": false,
+              "exit_signal_time": 1795642290.0,
+              "exit_trade_time": 1795642290.288,
+              "exit_trade_price": 1689.49,
+              "gross_trade_price_return": 0.00219481667348842
+            },
+            {
+              "signal_time": 1795647452.0,
+              "fill_time": 1795647452.504,
+              "entry_trade_price": 1686.85,
+              "flow_ratio": 0.5224176896571092,
+              "depth_log_ratio": -0.040034575119434944,
+              "depth_slope_30s": 0.09527203834592365,
+              "spread_cap_applied": false,
+              "exit_signal_time": 1795647542.0,
+              "exit_trade_time": 1795647542.582,
+              "exit_trade_price": 1686.18,
+              "gross_trade_price_return": -0.00039719002875171494
+            },
+            {
+              "signal_time": 1795648534.0,
+              "fill_time": 1795648534.302,
+              "entry_trade_price": 1688.31,
+              "flow_ratio": 0.8402704410447902,
+              "depth_log_ratio": -0.0569486344252163,
+              "depth_slope_30s": 0.16616757387412004,
+              "spread_cap_applied": false,
+              "exit_signal_time": 1795648622.0,
+              "exit_trade_time": 1795648622.284,
+              "exit_trade_price": 1689.41,
+              "gross_trade_price_return": 0.0006515391130776926
+            },
+            {
+              "signal_time": 1795650334.0,
+              "fill_time": 1795650334.529,
+              "entry_trade_price": 1692.09,
+              "flow_ratio": 0.22592821586212583,
+              "depth_log_ratio": 0.028553695016335853,
+              "depth_slope_30s": 0.22156161947842629,
+              "spread_cap_applied": false,
+              "exit_signal_time": 1795650542.0,
+              "exit_trade_time": 1795650542.83,
+              "exit_trade_price": 1690.99,
+              "gross_trade_price_return": -0.0006500836243934494
+            },
+            {
+              "signal_time": 1795653961.0,
+              "fill_time": 1795653961.158,
+              "entry_trade_price": 1695.73,
+              "flow_ratio": 0.5623793972418697,
+              "depth_log_ratio": 0.17574320679693423,
+              "depth_slope_30s": 0.22048670086032582,
+              "spread_cap_applied": false,
+              "exit_signal_time": 1795654443.0,
+              "exit_trade_time": 1795654443.406,
+              "exit_trade_price": 1693.43,
+              "gross_trade_price_return": -0.0013563480035146958
+            },
+            {
+              "signal_time": 1795671842.0,
+              "fill_time": 1795671842.001,
+              "entry_trade_price": 1698.3,
+              "flow_ratio": 0.7093166274137316,
+              "depth_log_ratio": 0.16408784699190457,
+              "depth_slope_30s": 0.1667914769523791,
+              "spread_cap_applied": false,
+              "exit_signal_time": 1795671932.0,
+              "exit_trade_time": 1795671932.001,
+              "exit_trade_price": 1695.63,
+              "gross_trade_price_return": -0.0015721603956897479
+            },
+            {
+              "signal_time": 1795676162.0,
+              "fill_time": 1795676162.345,
+              "entry_trade_price": 1686.55,
+              "flow_ratio": 0.36409706660360136,
+              "depth_log_ratio": -0.05936269877012513,
+              "depth_slope_30s": 0.1468078364019874,
+              "spread_cap_applied": false,
+              "exit_signal_time": 1795676371.0,
+              "exit_trade_time": 1795676372.963,
+              "exit_trade_price": 1686.54,
+              "gross_trade_price_return": -5.929263881876423e-06
+            },
+            {
+              "signal_time": 1795676581.0,
+              "fill_time": 1795676581.83,
+              "entry_trade_price": 1686.86,
+              "flow_ratio": 0.41090192735808034,
+              "depth_log_ratio": -0.03920006450864035,
+              "depth_slope_30s": 0.0817145006056009,
+              "spread_cap_applied": false,
+              "exit_signal_time": 1795677001.0,
+              "exit_trade_time": 1795677001.187,
+              "exit_trade_price": 1685.2,
+              "gross_trade_price_return": -0.0009840769239888303
+            },
+            {
+              "signal_time": 1795687771.0,
+              "fill_time": 1795687771.226,
+              "entry_trade_price": 1702.86,
+              "flow_ratio": 0.35628125440201436,
+              "depth_log_ratio": 0.1844429384237571,
+              "depth_slope_30s": 0.09225534343224072,
+              "spread_cap_applied": false,
+              "exit_signal_time": 1795687891.0,
+              "exit_trade_time": 1795687891.838,
+              "exit_trade_price": 1703.66,
+              "gross_trade_price_return": 0.0004697978694667704
+            },
+            {
+              "signal_time": 1795695692.0,
+              "fill_time": 1795695692.057,
+              "entry_trade_price": 1702.06,
+              "flow_ratio": 0.8168584278204146,
+              "depth_log_ratio": 0.08456251828050726,
+              "depth_slope_30s": 0.08865656789494074,
+              "spread_cap_applied": false,
+              "exit_signal_time": 1795696231.0,
+              "exit_trade_time": 1795696231.038,
+              "exit_trade_price": 1700.65,
+              "gross_trade_price_return": -0.0008284079292151247
+            },
+            {
+              "signal_time": 1795699322.0,
+              "fill_time": 1795699322.428,
+              "entry_trade_price": 1706.47,
+              "flow_ratio": 0.4862394720080244,
+              "depth_log_ratio": -0.08093358773616208,
+              "depth_slope_30s": 0.1383096810693968,
+              "spread_cap_applied": false,
+              "exit_signal_time": 1795699504.0,
+              "exit_trade_time": 1795699504.009,
+              "exit_trade_price": 1705.13,
+              "gross_trade_price_return": -0.000785246737416978
+            },
+            {
+              "signal_time": 1795708562.0,
+              "fill_time": 1795708562.025,
+              "entry_trade_price": 1693.0,
+              "flow_ratio": 0.20960554250394522,
+              "depth_log_ratio": 0.1776313909772923,
+              "depth_slope_30s": 0.1322346120045662,
+              "spread_cap_applied": false,
+              "exit_signal_time": 1795708771.0,
+              "exit_trade_time": 1795708771.205,
+              "exit_trade_price": 1691.69,
+              "gross_trade_price_return": -0.0007737743650324536
+            },
+            {
+              "signal_time": 1795711022.0,
+              "fill_time": 1795711022.023,
+              "entry_trade_price": 1683.13,
+              "flow_ratio": 0.5108045572949624,
+              "depth_log_ratio": 0.36129483476661756,
+              "depth_slope_30s": 0.09281511224347516,
+              "spread_cap_applied": false,
+              "exit_signal_time": 1795711592.0,
+              "exit_trade_time": 1795711592.3,
+              "exit_trade_price": 1690.18,
+              "gross_trade_price_return": 0.004188624764575488
+            },
+            {
+              "signal_time": 1795713572.0,
+              "fill_time": 1795713572.027,
+              "entry_trade_price": 1694.45,
+              "flow_ratio": 0.9288429055251538,
+              "depth_log_ratio": 0.006064721529692004,
+              "depth_slope_30s": 0.1775995881962143,
+              "spread_cap_applied": false,
+              "exit_signal_time": 1795713691.0,
+              "exit_trade_time": 1795713691.247,
+              "exit_trade_price": 1693.16,
+              "gross_trade_price_return": -0.000761308979314812
+            }
+          ],
+          "spread_cap_checked": false,
+          "limitation": "partial-condition transfer diagnostic only: the entry slope is applied where available, but the Kraken spread-cap condition cannot be evaluated because historical BBO is unavailable. Binance depth bands differ from Kraken L1; prices are prints; fills, latency, fees and net P&L are not validated. These are not exact gate executions."
+        },
+        {
+          "pair": "SHIBUSD",
+          "buy_pulses": 0,
+          "closed_trade_price_responses": 0,
+          "unclosed_at_end": 0,
+          "gross_trade_price_returns": [],
+          "trades": [],
+          "spread_cap_checked": false,
+          "limitation": "partial-condition transfer diagnostic only: the entry slope is applied where available, but the Kraken spread-cap condition cannot be evaluated because historical BBO is unavailable. Binance depth bands differ from Kraken L1; prices are prints; fills, latency, fees and net P&L are not validated. These are not exact gate executions."
+        },
+        {
+          "pair": "ATOMUSD",
+          "buy_pulses": 12,
+          "closed_trade_price_responses": 12,
+          "unclosed_at_end": 0,
+          "gross_trade_price_returns": [
+            -0.0008012820512819374,
+            -0.000803858520900258,
+            0.0008097165991902688,
+            0.0,
+            0.0,
+            0.0024154589371980784,
+            -0.004796163069544224,
+            0.0008196721311475308,
+            -0.0008264462809915996,
+            0.0,
+            0.0008257638315440907,
+            0.0016906170752324368
+          ],
+          "trades": [
+            {
+              "signal_time": 1795637762.0,
+              "fill_time": 1795637762.114,
+              "entry_trade_price": 1.248,
+              "flow_ratio": 0.9881304971319866,
+              "depth_log_ratio": 0.16823135485094123,
+              "depth_slope_30s": 0.13048583900916483,
+              "spread_cap_applied": false,
+              "exit_signal_time": 1795637822.0,
+              "exit_trade_time": 1795637824.12,
+              "exit_trade_price": 1.247,
+              "gross_trade_price_return": -0.0008012820512819374
+            },
+            {
+              "signal_time": 1795641812.0,
+              "fill_time": 1795641812.849,
+              "entry_trade_price": 1.244,
+              "flow_ratio": 0.9699320012207607,
+              "depth_log_ratio": 0.056484230414485304,
+              "depth_slope_30s": 0.13697152780236962,
+              "spread_cap_applied": false,
+              "exit_signal_time": 1795641871.0,
+              "exit_trade_time": 1795641873.42,
+              "exit_trade_price": 1.243,
+              "gross_trade_price_return": -0.000803858520900258
+            },
+            {
+              "signal_time": 1795650542.0,
+              "fill_time": 1795650547.532,
+              "entry_trade_price": 1.235,
+              "flow_ratio": 0.8435484141852289,
+              "depth_log_ratio": 0.18977868314593868,
+              "depth_slope_30s": 0.11950788904709723,
+              "spread_cap_applied": false,
+              "exit_signal_time": 1795650571.0,
+              "exit_trade_time": 1795650578.055,
+              "exit_trade_price": 1.236,
+              "gross_trade_price_return": 0.0008097165991902688
+            },
+            {
+              "signal_time": 1795652551.0,
+              "fill_time": 1795652553.949,
+              "entry_trade_price": 1.238,
+              "flow_ratio": 0.702335971266581,
+              "depth_log_ratio": 0.07365424280140245,
+              "depth_slope_30s": 0.10860293358565182,
+              "spread_cap_applied": false,
+              "exit_signal_time": 1795652671.0,
+              "exit_trade_time": 1795652689.458,
+              "exit_trade_price": 1.238,
+              "gross_trade_price_return": 0.0
+            },
+            {
+              "signal_time": 1795663951.0,
+              "fill_time": 1795663951.224,
+              "entry_trade_price": 1.238,
+              "flow_ratio": 0.9974120202034266,
+              "depth_log_ratio": 0.11139026320678645,
+              "depth_slope_30s": 0.08675094398248555,
+              "spread_cap_applied": false,
+              "exit_signal_time": 1795664011.0,
+              "exit_trade_time": 1795664012.355,
+              "exit_trade_price": 1.238,
+              "gross_trade_price_return": 0.0
+            },
+            {
+              "signal_time": 1795676491.0,
+              "fill_time": 1795676491.192,
+              "entry_trade_price": 1.242,
+              "flow_ratio": 0.9674789360324093,
+              "depth_log_ratio": 0.20026665457676837,
+              "depth_slope_30s": 0.1293218618060833,
+              "spread_cap_applied": false,
+              "exit_signal_time": 1795676730.0,
+              "exit_trade_time": 1795676730.929,
+              "exit_trade_price": 1.245,
+              "gross_trade_price_return": 0.0024154589371980784
+            },
+            {
+              "signal_time": 1795680062.0,
+              "fill_time": 1795680066.439,
+              "entry_trade_price": 1.251,
+              "flow_ratio": 0.9586046014851299,
+              "depth_log_ratio": 0.33106690828994983,
+              "depth_slope_30s": 0.2063185706189008,
+              "spread_cap_applied": false,
+              "exit_signal_time": 1795680151.0,
+              "exit_trade_time": 1795680151.729,
+              "exit_trade_price": 1.245,
+              "gross_trade_price_return": -0.004796163069544224
+            },
+            {
+              "signal_time": 1795688762.0,
+              "fill_time": 1795688762.031,
+              "entry_trade_price": 1.22,
+              "flow_ratio": 0.44842875681174454,
+              "depth_log_ratio": 0.44549077355129774,
+              "depth_slope_30s": 0.1896156527688378,
+              "spread_cap_applied": false,
+              "exit_signal_time": 1795689154.0,
+              "exit_trade_time": 1795689163.326,
+              "exit_trade_price": 1.221,
+              "gross_trade_price_return": 0.0008196721311475308
+            },
+            {
+              "signal_time": 1795690172.0,
+              "fill_time": 1795690172.558,
+              "entry_trade_price": 1.21,
+              "flow_ratio": 0.8288776731896623,
+              "depth_log_ratio": 0.22898600121061516,
+              "depth_slope_30s": 0.14648040404485435,
+              "spread_cap_applied": false,
+              "exit_signal_time": 1795690351.0,
+              "exit_trade_time": 1795690353.233,
+              "exit_trade_price": 1.209,
+              "gross_trade_price_return": -0.0008264462809915996
+            },
+            {
+              "signal_time": 1795690862.0,
+              "fill_time": 1795690862.239,
+              "entry_trade_price": 1.209,
+              "flow_ratio": 0.7715354162555926,
+              "depth_log_ratio": 0.19691210243030846,
+              "depth_slope_30s": 0.19097127058200924,
+              "spread_cap_applied": false,
+              "exit_signal_time": 1795690923.0,
+              "exit_trade_time": 1795690923.718,
+              "exit_trade_price": 1.209,
+              "gross_trade_price_return": 0.0
+            },
+            {
+              "signal_time": 1795693142.0,
+              "fill_time": 1795693145.456,
+              "entry_trade_price": 1.211,
+              "flow_ratio": 0.6050554798931578,
+              "depth_log_ratio": 0.2812830668641313,
+              "depth_slope_30s": 0.1419764924452388,
+              "spread_cap_applied": false,
+              "exit_signal_time": 1795693351.0,
+              "exit_trade_time": 1795693353.051,
+              "exit_trade_price": 1.212,
+              "gross_trade_price_return": 0.0008257638315440907
+            },
+            {
+              "signal_time": 1795706342.0,
+              "fill_time": 1795706342.633,
+              "entry_trade_price": 1.183,
+              "flow_ratio": 0.9999667810259524,
+              "depth_log_ratio": 0.010235238469650633,
+              "depth_slope_30s": 0.08453823594394383,
+              "spread_cap_applied": false,
+              "exit_signal_time": 1795706522.0,
+              "exit_trade_time": 1795706524.119,
+              "exit_trade_price": 1.185,
+              "gross_trade_price_return": 0.0016906170752324368
+            }
+          ],
+          "spread_cap_checked": false,
+          "limitation": "partial-condition transfer diagnostic only: the entry slope is applied where available, but the Kraken spread-cap condition cannot be evaluated because historical BBO is unavailable. Binance depth bands differ from Kraken L1; prices are prints; fills, latency, fees and net P&L are not validated. These are not exact gate executions."
+        },
+        {
+          "pair": "XDGUSD",
+          "buy_pulses": 8,
+          "closed_trade_price_responses": 8,
+          "unclosed_at_end": 0,
+          "gross_trade_price_returns": [
+            -0.0010741138560687036,
+            -0.00017966223499821243,
+            0.0007103534008168211,
+            -0.0008788890841976427,
+            -0.0010559662090814381,
+            -0.00017630465444284926,
+            0.0005281690140843676,
+            0.0016042780748664054
+          ],
+          "trades": [
+            {
+              "signal_time": 1795637822.0,
+              "fill_time": 1795637822.3,
+              "entry_trade_price": 0.05586,
+              "flow_ratio": 0.8868979019070763,
+              "depth_log_ratio": 0.06808563781230852,
+              "depth_slope_30s": 0.08767479580329965,
+              "spread_cap_applied": false,
+              "exit_signal_time": 1795638451.0,
+              "exit_trade_time": 1795638451.63,
+              "exit_trade_price": 0.0558,
+              "gross_trade_price_return": -0.0010741138560687036
+            },
+            {
+              "signal_time": 1795639472.0,
+              "fill_time": 1795639475.57,
+              "entry_trade_price": 0.05566,
+              "flow_ratio": 0.2497996418875866,
+              "depth_log_ratio": 0.054154694994372456,
+              "depth_slope_30s": 0.1486348752154584,
+              "spread_cap_applied": false,
+              "exit_signal_time": 1795639504.0,
+              "exit_trade_time": 1795639505.065,
+              "exit_trade_price": 0.05565,
+              "gross_trade_price_return": -0.00017966223499821243
+            },
+            {
+              "signal_time": 1795654322.0,
+              "fill_time": 1795654322.146,
+              "entry_trade_price": 0.05631,
+              "flow_ratio": 0.7221354913762967,
+              "depth_log_ratio": 0.21936563790544977,
+              "depth_slope_30s": 0.1298778476873499,
+              "spread_cap_applied": false,
+              "exit_signal_time": 1795654382.0,
+              "exit_trade_time": 1795654383.181,
+              "exit_trade_price": 0.05635,
+              "gross_trade_price_return": 0.0007103534008168211
+            },
+            {
+              "signal_time": 1795666921.0,
+              "fill_time": 1795666922.894,
+              "entry_trade_price": 0.05689,
+              "flow_ratio": 0.49598954879185553,
+              "depth_log_ratio": 0.25205948742214745,
+              "depth_slope_30s": 0.08810934819778271,
+              "spread_cap_applied": false,
+              "exit_signal_time": 1795666951.0,
+              "exit_trade_time": 1795666957.583,
+              "exit_trade_price": 0.05684,
+              "gross_trade_price_return": -0.0008788890841976427
+            },
+            {
+              "signal_time": 1795669322.0,
+              "fill_time": 1795669323.299,
+              "entry_trade_price": 0.05682,
+              "flow_ratio": 0.9998391894365419,
+              "depth_log_ratio": 0.21346482825294485,
+              "depth_slope_30s": 0.13448875048875716,
+              "spread_cap_applied": false,
+              "exit_signal_time": 1795669351.0,
+              "exit_trade_time": 1795669351.243,
+              "exit_trade_price": 0.05676,
+              "gross_trade_price_return": -0.0010559662090814381
+            },
+            {
+              "signal_time": 1795683422.0,
+              "fill_time": 1795683422.529,
+              "entry_trade_price": 0.05672,
+              "flow_ratio": 0.5645700348851234,
+              "depth_log_ratio": 0.10735429259891811,
+              "depth_slope_30s": 0.11400141038410343,
+              "spread_cap_applied": false,
+              "exit_signal_time": 1795683571.0,
+              "exit_trade_time": 1795683572.33,
+              "exit_trade_price": 0.05671,
+              "gross_trade_price_return": -0.00017630465444284926
+            },
+            {
+              "signal_time": 1795693262.0,
+              "fill_time": 1795693262.586,
+              "entry_trade_price": 0.0568,
+              "flow_ratio": 0.9542740392993495,
+              "depth_log_ratio": 0.09968088197782331,
+              "depth_slope_30s": 0.08918245554536183,
+              "spread_cap_applied": false,
+              "exit_signal_time": 1795693471.0,
+              "exit_trade_time": 1795693472.276,
+              "exit_trade_price": 0.05683,
+              "gross_trade_price_return": 0.0005281690140843676
+            },
+            {
+              "signal_time": 1795706162.0,
+              "fill_time": 1795706162.04,
+              "entry_trade_price": 0.0561,
+              "flow_ratio": 0.3577661334222502,
+              "depth_log_ratio": -0.10060302810470119,
+              "depth_slope_30s": 0.14310026272592052,
+              "spread_cap_applied": false,
+              "exit_signal_time": 1795706312.0,
+              "exit_trade_time": 1795706313.638,
+              "exit_trade_price": 0.05619,
+              "gross_trade_price_return": 0.0016042780748664054
+            }
+          ],
+          "spread_cap_checked": false,
+          "limitation": "partial-condition transfer diagnostic only: the entry slope is applied where available, but the Kraken spread-cap condition cannot be evaluated because historical BBO is unavailable. Binance depth bands differ from Kraken L1; prices are prints; fills, latency, fees and net P&L are not validated. These are not exact gate executions."
+        }
+      ],
+      "closed_responses": 42,
+      "mean_gross_trade_price_return": 2.678504382612798e-05,
+      "median_gross_trade_price_return": -0.00017258326271613056,
+      "win_fraction_before_costs": 0.35714285714285715,
+      "spread_cap_checked": false
+    }
+  }
+}
