@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Render a reproducible Markdown summary and compact trade outcomes."""
-import argparse, csv, json
+import argparse, csv, hashlib, json
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -78,12 +78,14 @@ def render(results, transfer=None):
     test_window=splits.get("test",splits.get("final_time_test"))
     if test_window is None:
         raise ValueError("results are missing the locked test time window")
+    renderer_sha=hashlib.sha256(Path(__file__).read_bytes()).hexdigest()
     counts=results.get("search_counts",{})
     freeze=results.get("gate_freeze_manifest",{})
     lines=["# Grammar vs. MoE-assisted gate search: pilot results", "",
       f"**Generated:** {results.get('generated_utc','unknown')}  ",
       "**Data license note:** any Binance Vision-derived tables or conclusions in this report are under CC BY-NC-SA 4.0 with Binance attribution; this does not relicense unrelated repository material.  ",
       f"**Study:** `{results.get('study_id')}` · protocol `{results.get('protocol_sha256')}` · runner `{results.get('runner_sha256')}`  ",
+      f"**Report renderer SHA-256:** `{renderer_sha}`",
       f"**Feature cache SHA-256:** `{results.get('feature_cache_sha256')}`",
       f"**Gate freeze:** `{freeze.get('sha256','not recorded')}` · frozen {freeze.get('frozen_utc','n/a')} · locked test opened {freeze.get('locked_test_opened_utc','n/a')}  ",
       f"**Runtime / runner peak RAM:** {fnum(results.get('wall_time_seconds'),1)} seconds / {fnum(results.get('peak_process_rss_mb'),1)} MB · Python {results.get('environment',{}).get('python','n/a').split()[0]} · NumPy {results.get('environment',{}).get('numpy','n/a')}  ",
@@ -120,6 +122,9 @@ def render(results, transfer=None):
     lines += ["", f"MoE model `{model.get('model','n/a')}` · digest `{model.get('digest','n/a')}` · "
       f"Ollama {model.get('ollama_version','n/a')} · temperature {model.get('temperature','n/a')} · "
       f"seed {model.get('seed','n/a')} · proposal attempts {model.get('attempts','n/a')} · "
+      f"accepted unique proposals {model.get('valid_unique_proposals','n/a')} · "
+      f"malformed responses {model.get('malformed_responses','n/a')} · "
+      f"invalid proposals {model.get('invalid','n/a')} · duplicates {model.get('duplicates','n/a')} · "
       f"prompt/generated tokens {usage.get('prompt_tokens','n/a')}/{usage.get('generated_tokens','n/a')} · "
       f"generation wall {fnum(usage.get('generation_wall_seconds'),1)} s.",
       f"Candidate scoring runtime: `{json.dumps(results.get('runtime_breakdown_seconds',{}),sort_keys=True)}`.", "",
