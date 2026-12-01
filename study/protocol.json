@@ -1,6 +1,6 @@
 {
   "study_id": "grammar-vs-moe-crypto-microstructure-v1",
-  "protocol_version": "1.5",
+  "protocol_version": "1.6",
   "status": "preregistered_pilot_pending_execution",
   "created_utc": "2026-11-30",
   "amended_utc": "2026-12-01",
@@ -11,7 +11,8 @@
     "Correct MoE short-batch retries before locked-test access: request up to five batches of 12 exact gate objects, set num_predict=1024, vary the deterministic seed by batch, include prior proposals in the training-only prompt, and record requested/returned/valid-unique counts per batch. Temperature remains zero; search grid, data splits, selection rules, and execution assumptions remain unchanged.",
     "Set the per-request local Ollama timeout to 3600 seconds to cover model cold-load and generation for an exact 12-gate batch on the available host; no data windows or gate-selection criteria changed.",
     "Before opening validation or locked-test data, abort any proposal run whose batches produce no accepted unique gates when the model response shape cannot be audited. Accept a valid single gate object as well as the documented gates array, and record the response hash, bounded preview, and parse error per attempt. This is a parser and auditability correction only; the model prompt, gate grid, candidate budget, splits, selection rules, and execution assumptions do not change.",
-    "Abort and write a proposal-audit sidecar before validation if the MoE produces zero valid unique gates after its allowed attempts; shared warm-up gates alone do not count as MoE candidates. This prevents a no-op model run from being presented as a grammar-versus-MoE comparison. All other search and evaluation rules remain unchanged."
+    "Abort and write a proposal-audit sidecar before validation if the MoE produces zero valid unique gates after its allowed attempts; shared warm-up gates alone do not count as MoE candidates. This prevents a no-op model run from being presented as a grammar-versus-MoE comparison. All other search and evaluation rules remain unchanged.",
+    "After the v1.5 run returned non-JSON reasoning text and was stopped before validation/test access, constrain each MoE response using an exact-cardinality JSON Schema with enum values from the frozen gate grid; retain per-attempt response hashes and up to 500 response characters in the run log and result metadata. This output-format amendment does not change candidate count, gate grid, train/validation/test splits, selection rules, or fill assumptions."
   ],
   "primary_question": "Does training-only MoE candidate generation improve held-out net outcome over a grammar-only gate search under equal candidate and evaluation budgets?",
   "sources": {
@@ -74,6 +75,7 @@
     "moe_proposal_batch_size": 12,
     "moe_max_proposal_attempts": 5,
     "moe_num_predict": 1024,
+    "moe_output_format": "Ollama JSON Schema with exact requested array cardinality and enumerated gate fields; raw response hash and bounded preview recorded per attempt",
     "model_generation_timeout_seconds": 3600,
     "comparison_candidate_count": "the same number of valid, unique, compiled gates from each method; report proposed, invalid, duplicate, and scored counts",
     "selection_rule": "Primary gate must have >=20 completed training trades across >=5 training pairs and a positive 90% non-overlapping-block-bootstrap lower bound; among eligible gates choose highest validation block-level net return. If none qualify, select the highest validation block-return candidate for an explicitly labeled diagnostic held-out comparison only; it is not evidence-eligible and cannot be promoted. Ties use fewer trades then canonical gate JSON."

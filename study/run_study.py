@@ -321,6 +321,23 @@ def valid_gate(x):
         return g
     except (KeyError,ValueError,TypeError): return None
 
+def gate_response_schema(count):
+    """Build an exact-cardinality JSON Schema over the preregistered finite gate grid."""
+    types={"flow_window_s":"integer","flow_threshold":"number",
+      "depth_threshold":"number","entry_slope_threshold":"number",
+      "spread_cap_bps":"number","exit_feature":"string","exit_threshold":"number"}
+    props={}
+    for key,values in GRID_VALUES.items():
+        non_null=[v for v in values if v is not None]
+        value_schema={"type":types[key],"enum":non_null}
+        props[key]=({"anyOf":[{"type":"null"},value_schema]}
+                    if len(non_null)!=len(values) else value_schema)
+    gate={"type":"object","properties":props,"required":list(GRID_VALUES),
+      "additionalProperties":False}
+    return {"type":"object","properties":{"gates":{"type":"array","items":gate,
+      "minItems":int(count),"maxItems":int(count)}},"required":["gates"],
+      "additionalProperties":False}
+
 def request_json(url,payload=None,timeout=360):
     data=None if payload is None else json.dumps(payload).encode()
     req=urllib.request.Request(url,data=data,headers={"Content-Type":"application/json"})
@@ -360,7 +377,8 @@ def moe_candidates(model,api,warm,warm_scores,summary,target,request_timeout_sec
         prompt["z_prior_proposed_gates"]=base[len(warm):]
         text=json.dumps(prompt,sort_keys=True); prompt_hash=hashlib.sha256(text.encode()).hexdigest(); ph.append(prompt_hash)
         inference_started=time.perf_counter()
-        result=request_json(api.rstrip("/")+"/api/generate",{"model":model,"prompt":text,"stream":False,"format":"json",
+        result=request_json(api.rstrip("/")+"/api/generate",{"model":model,"prompt":text,"stream":False,
+          "format":gate_response_schema(requested),
           "options":{"temperature":0,"seed":SEED+attempts-1,"num_ctx":8192,"num_predict":1024}},timeout=request_timeout_seconds)
         usage["generation_wall_seconds"]+=time.perf_counter()-inference_started
         usage["prompt_tokens"]+=int(result.get("prompt_eval_count",0) or 0)
@@ -396,7 +414,7 @@ def moe_candidates(model,api,warm,warm_scores,summary,target,request_timeout_sec
           "generated_tokens":int(result.get("eval_count",0) or 0),"malformed_json":malformed>malformed_before,
           "parse_error":parse_error,"response_sha256":hashlib.sha256(response_text.encode()).hexdigest(),
           "response_preview":response_text[:500]})
-        print(f"moe proposal attempt {attempts}/{max_attempts}: requested={requested} returned={len(proposed)} new_unique={len(base)-before} parse_error={parse_error!r} response={response_text[:180]!r}",flush=True)
+        print(f"moe proposal attempt {attempts}/{max_attempts}: requested={requested} returned={len(proposed)} new_unique={len(base)-before} parse_error={parse_error!r} response_sha256={hashlib.sha256(response_text.encode()).hexdigest()} response={response_text[:500]!r}",flush=True)
     arch=model_info.get("model_info",{})
     arch_fields={k:v for k,v in arch.items() if any(token in k for token in
       ("architecture","expert","block_count","parameter_count","context_length"))}

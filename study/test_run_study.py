@@ -100,6 +100,13 @@ class PaperEngineTest(unittest.TestCase):
                          [study.SEED, study.SEED + 1])
         self.assertEqual([call[0]["options"]["num_predict"] for call in generation_calls],
                          [1024, 1024])
+        self.assertEqual([call[0]["format"]["properties"]["gates"]["minItems"]
+                          for call in generation_calls], [6, 5])
+        self.assertEqual([call[0]["format"]["properties"]["gates"]["maxItems"]
+                          for call in generation_calls], [6, 5])
+        self.assertEqual(generation_calls[0][0]["format"]["properties"]["gates"]["items"]
+                         ["properties"]["flow_threshold"]["enum"],
+                         list(study.GRID_VALUES["flow_threshold"]))
         second_prompt = json.loads(generation_calls[1][0]["prompt"])
         self.assertEqual(second_prompt["required_exact_gate_count"], 5)
         self.assertEqual(second_prompt["z_prior_proposed_gates"], [proposed[0]])
