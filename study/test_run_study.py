@@ -55,7 +55,7 @@ class PaperEngineTest(unittest.TestCase):
         self.assertTrue(result["ok"])
         self.assertEqual(open_url.call_args.kwargs["timeout"], 1800)
 
-    def test_moe_retries_request_batched_unique_gates_with_seed_and_prior_context(self):
+    def test_moe_requests_training_only_unique_gates_with_seed_and_prior_context(self):
         warm = {"flow_window_s": 10, "flow_threshold": .1, "depth_threshold": .15,
                 "spread_cap_bps": 25, "entry_slope_threshold": .02,
                 "exit_feature": "flow30", "exit_threshold": -.1}
@@ -99,13 +99,10 @@ class PaperEngineTest(unittest.TestCase):
         self.assertEqual([call[0]["options"]["seed"] for call in generation_calls],
                          [study.SEED, study.SEED + 1])
         self.assertEqual([call[0]["options"]["num_predict"] for call in generation_calls],
-                         [256, 256])
-        self.assertEqual([call[0]["format"]["type"] for call in generation_calls],
-                         ["object", "object"])
-        self.assertEqual([call[0]["format"]["required"] for call in generation_calls],
-                         [list(study.GRID_VALUES), list(study.GRID_VALUES)])
-        self.assertEqual(generation_calls[0][0]["format"]["properties"]["flow_threshold"]["enum"],
-                         list(study.GRID_VALUES["flow_threshold"]))
+                         [128, 128])
+        self.assertEqual([call[0]["think"] for call in generation_calls], ["low", "low"])
+        self.assertTrue(all("format" not in call[0] for call in generation_calls))
+        self.assertEqual(meta["response_mode"], "plain JSON prompt with strict local gate validation")
         second_prompt = json.loads(generation_calls[1][0]["prompt"])
         self.assertEqual(second_prompt["required_exact_gate_count"], 1)
         self.assertEqual(second_prompt["z_prior_proposed_gates"], [proposed[0]])
@@ -127,7 +124,7 @@ class PaperEngineTest(unittest.TestCase):
         self.assertTrue(audit["locked_test_not_opened"])
         self.assertEqual(audit["model_generation"]["proposal_batches"][0]["parse_error"], "missing gates")
 
-    def test_moe_stops_retrying_after_structured_output_parse_failure(self):
+    def test_moe_bounds_json_parse_failures_and_audits_reasoning_without_storing_it(self):
         warm = {"flow_window_s": 10, "flow_threshold": .1, "depth_threshold": .15,
                 "spread_cap_bps": 25, "entry_slope_threshold": .02,
                 "exit_feature": "flow30", "exit_threshold": -.1}
@@ -138,10 +135,13 @@ class PaperEngineTest(unittest.TestCase):
             if url.endswith("/api/version"):
                 return {"version": "test"}
             if url.endswith("/api/show"):
-                return {"model_info": {}, "details": {}}
+                return {"model_info": {}, "details": {},
+                        "capabilities": ["completion", "thinking"],
+                        "template": "<|start|>system<|message|>test"}
             if url.endswith("/api/generate"):
                 calls.append(payload)
-                return {"response": "reasoning text, not JSON", "eval_count": 5}
+                return {"response": "", "thinking": "private reasoning text",
+                        "done_reason": "stop", "eval_count": 56}
             self.fail(f"unexpected URL: {url}")
         warm_score = {"completed_trades": 0, "pairs_traded": 0,
                       "net_return_on_filled_notional": 0., "mean_6h_block_return": 0.,
@@ -150,10 +150,19 @@ class PaperEngineTest(unittest.TestCase):
             gates, meta = study.moe_candidates("gpt-oss:20b", "http://localhost:11435",
                 [warm], [warm_score], {"train_only": True}, 2, request_timeout_seconds=77)
         self.assertEqual(gates, [warm])
-        self.assertEqual(len(calls), 1)
-        self.assertEqual(meta["attempts"], 1)
+        self.assertEqual(len(calls), 3)
+        self.assertEqual(meta["attempts"], 3)
         self.assertEqual(meta["valid_unique_proposals"], 0)
-        self.assertIsNotNone(meta["proposal_batches"][0]["response_sha256"])
+        self.assertEqual(calls[0]["think"], "low")
+        self.assertTrue(all("format" not in call for call in calls))
+        attempt = meta["proposal_batches"][-1]
+        self.assertIsNotNone(attempt["response_sha256"])
+        self.assertEqual(attempt["thinking_field_chars"], len("private reasoning text"))
+        self.assertTrue(attempt["thinking_field_sha256"])
+        self.assertEqual(attempt["done_reason"], "stop")
+        self.assertNotIn("private reasoning text", json.dumps(attempt))
+        self.assertEqual(meta["model_capabilities"], ["completion", "thinking"])
+        self.assertTrue(meta["model_template_sha256"])
 
     def test_full_fill_uses_next_observations_and_reconciles_cash(self):
         result = self.replay(1.0)

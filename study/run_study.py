@@ -321,27 +321,13 @@ def valid_gate(x):
         return g
     except (KeyError,ValueError,TypeError): return None
 
-def gate_response_schema():
-    """Build a single-gate JSON Schema over the preregistered finite gate grid."""
-    types={"flow_window_s":"integer","flow_threshold":"number",
-      "depth_threshold":"number","entry_slope_threshold":"number",
-      "spread_cap_bps":"number","exit_feature":"string","exit_threshold":"number"}
-    props={}
-    for key,values in GRID_VALUES.items():
-        non_null=[v for v in values if v is not None]
-        value_schema={"type":types[key],"enum":non_null}
-        props[key]=({"anyOf":[{"type":"null"},value_schema]}
-                    if len(non_null)!=len(values) else value_schema)
-    return {"type":"object","properties":props,"required":list(GRID_VALUES),
-      "additionalProperties":False}
-
 def request_json(url,payload=None,timeout=360):
     data=None if payload is None else json.dumps(payload).encode()
     req=urllib.request.Request(url,data=data,headers={"Content-Type":"application/json"})
     with urllib.request.urlopen(req,timeout=timeout) as r: return json.loads(r.read().decode())
 
 def moe_candidates(model,api,warm,warm_scores,summary,target,request_timeout_seconds=3600):
-    base=list(warm); seen={canon(g) for g in base}; attempts=invalid=duplicates=malformed=0; ph=[]; attempt_records=[]
+    base=list(warm); seen={canon(g) for g in base}; attempts=invalid=duplicates=malformed=0; consecutive_parse_failures=0; ph=[]; attempt_records=[]
     usage={"prompt_tokens":0,"generated_tokens":0,"inference_duration_ns":0,
            "model_load_duration_ns":0,"generation_wall_seconds":0.}
     tags=request_json(api.rstrip("/")+"/api/tags"); digest=next((m.get("digest") for m in tags.get("models",[]) if m.get("name")==model or m.get("model")==model),None)
@@ -362,8 +348,9 @@ def moe_candidates(model,api,warm,warm_scores,summary,target,request_timeout_sec
          "output":{"flow_window_s":30,"flow_threshold":.2,"depth_threshold":None,
           "entry_slope_threshold":.04,"spread_cap_bps":40,"exit_feature":"flow10","exit_threshold":-.2},
          "propose":requested,"required_exact_gate_count":requested,
-         "constraints":["Return exactly one gate object matching the JSON schema; do not wrap it in a gates array.",
-          "JSON only; no markdown or explanation","no future or price-level features",
+         "constraints":["Return exactly one JSON gate object; do not wrap it in a gates array.",
+          "JSON only; no markdown or explanation","include every gate field exactly once",
+          "no future or price-level features",
           "each gate must use only the listed discrete values","do not repeat warm-up or prior proposed gates"]}
         # Keep changing batch metadata at the end of the serialized prompt. This
         # preserves Ollama's cached training-only prefix while making a seeded
@@ -373,8 +360,11 @@ def moe_candidates(model,api,warm,warm_scores,summary,target,request_timeout_sec
         text=json.dumps(prompt,sort_keys=True); prompt_hash=hashlib.sha256(text.encode()).hexdigest(); ph.append(prompt_hash)
         inference_started=time.perf_counter()
         result=request_json(api.rstrip("/")+"/api/generate",{"model":model,"prompt":text,"stream":False,
-          "format":gate_response_schema(),
-          "options":{"temperature":0,"seed":SEED+attempts-1,"num_ctx":8192,"num_predict":256}},timeout=request_timeout_seconds)
+          # Thinking-capable Ollama models return reasoning and the final answer
+          # separately. This model's low setting was smoke-checked; its JSON is
+          # parsed and validated locally against the frozen gate grid.
+          "think":"low",
+          "options":{"temperature":0,"seed":SEED+attempts-1,"num_ctx":8192,"num_predict":128}},timeout=request_timeout_seconds)
         usage["generation_wall_seconds"]+=time.perf_counter()-inference_started
         usage["prompt_tokens"]+=int(result.get("prompt_eval_count",0) or 0)
         usage["generated_tokens"]+=int(result.get("eval_count",0) or 0)
@@ -382,6 +372,7 @@ def moe_candidates(model,api,warm,warm_scores,summary,target,request_timeout_sec
         usage["model_load_duration_ns"]+=int(result.get("load_duration",0) or 0)
         before=len(base); malformed_before=malformed; parse_error=None
         response_text=str(result.get("response","{}"))
+        thinking_text=str(result.get("thinking", ""))
         try:
             response_doc=json.loads(response_text)
             if isinstance(response_doc,dict) and isinstance(response_doc.get("gates"),list):
@@ -408,17 +399,28 @@ def moe_candidates(model,api,warm,warm_scores,summary,target,request_timeout_sec
           "returned_gate_count":len(proposed),"new_valid_unique_count":len(base)-before,
           "generated_tokens":int(result.get("eval_count",0) or 0),"malformed_json":malformed>malformed_before,
           "parse_error":parse_error,"response_sha256":hashlib.sha256(response_text.encode()).hexdigest(),
-          "response_preview":response_text[:500]})
-        print(f"moe proposal attempt {attempts}/{max_attempts}: requested={requested} returned={len(proposed)} new_unique={len(base)-before} parse_error={parse_error!r} response_sha256={hashlib.sha256(response_text.encode()).hexdigest()} response={response_text[:500]!r}",flush=True)
+          "response_preview":response_text[:500],"response_fields":sorted(result.keys()),
+          "thinking_field_chars":len(thinking_text),
+          "thinking_field_sha256":hashlib.sha256(thinking_text.encode()).hexdigest(),
+          "done_reason":result.get("done_reason"),"think_requested":"low"})
+        print(f"moe proposal attempt {attempts}/{max_attempts}: requested={requested} returned={len(proposed)} new_unique={len(base)-before} parse_error={parse_error!r} response_sha256={hashlib.sha256(response_text.encode()).hexdigest()} thinking_chars={len(thinking_text)} done_reason={result.get('done_reason')!r} response={response_text[:500]!r}",flush=True)
         if parse_error is not None:
-            print("stopping MoE retries after a structured-output parse failure",flush=True)
-            break
+            consecutive_parse_failures+=1
+            if consecutive_parse_failures>=3:
+                print("stopping MoE retries after three consecutive JSON parse failures",flush=True)
+                break
+        else:
+            consecutive_parse_failures=0
     arch=model_info.get("model_info",{})
     arch_fields={k:v for k,v in arch.items() if any(token in k for token in
       ("architecture","expert","block_count","parameter_count","context_length"))}
     return base,{"model":model,"digest":digest,"ollama_version":server.get("version"),
       "model_details":model_info.get("details",{}),"architecture_fields":arch_fields,
       "model_info_keys":sorted(arch.keys()),
+      "model_capabilities":model_info.get("capabilities",[]),
+      "model_template_sha256":hashlib.sha256(str(model_info.get("template", "")).encode()).hexdigest(),
+      "think_requested":"low",
+      "response_mode":"plain JSON prompt with strict local gate validation",
       "generation_request_timeout_seconds":request_timeout_seconds,
       "temperature":0,"seed":SEED,"prompt_sha256":ph,"proposal_batches":attempt_records,
       "malformed_responses":malformed,

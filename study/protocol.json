@@ -1,6 +1,6 @@
 {
   "study_id": "grammar-vs-moe-crypto-microstructure-v1",
-  "protocol_version": "1.8",
+  "protocol_version": "2.3",
   "status": "preregistered_pilot_pending_execution",
   "created_utc": "2026-11-30",
   "amended_utc": "2026-12-01",
@@ -14,7 +14,12 @@
     "Abort and write a proposal-audit sidecar before validation if the MoE produces zero valid unique gates after its allowed attempts; shared warm-up gates alone do not count as MoE candidates. This prevents a no-op model run from being presented as a grammar-versus-MoE comparison. All other search and evaluation rules remain unchanged.",
     "After the v1.5 run returned non-JSON reasoning text and was stopped before validation/test access, constrain each MoE response using an exact-cardinality JSON Schema with enum values from the frozen gate grid; retain per-attempt response hashes and up to 500 response characters in the run log and result metadata. This output-format amendment does not change candidate count, gate grid, train/validation/test splits, selection rules, or fill assumptions.",
     "Stop model retries immediately if a schema-constrained response is not parseable JSON, preserve its audit, and abort before validation if no valid unique MoE gate was produced. This avoids repeating an identical protocol failure at CPU-inference cost.",
-    "After the v1.7 exact-12-item schema request remained in generation without a response and was stopped before validation/test access, issue one schema-constrained top-level gate per model request, with up to 48 attempts for the 48 slots remaining after the 16 shared warm-up gates. Use a 256-token output ceiling and retain the same training-only prompt scope, candidate grid, total candidate budget, split, selection, and execution rules."
+    "After the v1.7 exact-12-item schema request remained in generation without a response and was stopped before validation/test access, issue one schema-constrained top-level gate per model request, with up to 48 attempts for the 48 slots remaining after the 16 shared warm-up gates. Use a 256-token output ceiling and retain the same training-only prompt scope, candidate grid, total candidate budget, split, selection, and execution rules.",
+    "The v1.8 model returned an empty final response field despite reporting generated tokens. The installed model advertises Ollama thinking capability, whose API returns thinking and response separately. Set the generation request's top-level think parameter to false and record response-field presence, thinking-field length/hash, and done reason without storing raw reasoning. The runtime-path amendment does not change training inputs, candidate generation budget, splits, selection, or execution assumptions.",
+    "The v1.9 smoke showed that think=false on this imported model did not produce a final answer within a 32-token cap, while the model's low reasoning level returned a final plain-text answer in 18 tokens. Use top-level think=low and retain the separate-field audit; no market data was used in either smoke. This runtime setting changes no gate space, candidate budget, data split, selection rule, or execution assumption.",
+    "With think=low, server-side JSON Schema output and Ollama JSON mode both returned empty final responses. A plain prompt requesting one JSON gate from the exact allowed values returned a valid in-grid gate in 66 tokens on a synthetic prompt. Request plain JSON under think=low; parse it and reject malformed, incomplete, invalid, or out-of-grid gates locally. Stop after three consecutive JSON parse failures; no raw reasoning is stored. Search space, train/validation/test windows, candidate budget, gate selection, and execution assumptions remain unchanged.",
+    "The successful plain-JSON smoke produced a complete gate in 66 tokens. Cap subsequent model output at 128 tokens to allow a conservative buffer without the unused 256-token maximum. This output cap changes no candidate count, prompt data, allowed values, split, or execution assumption.",
+    "The successful plain-JSON smoke returned in roughly five minutes. Bound each model request at 900 seconds, preserving generous headroom while limiting a stalled attempt; candidate count, total allowed attempts, splits, scoring, and execution assumptions are unchanged."
   ],
   "primary_question": "Does training-only MoE candidate generation improve held-out net outcome over a grammar-only gate search under equal candidate and evaluation budgets?",
   "sources": {
@@ -70,15 +75,16 @@
     },
     "grid_size": 16000,
     "moe_model": "gpt-oss:20b via local Ollama; prompt receives training-only feature/outcome summaries and exact allowed grid values; out-of-grid proposals are rejected",
-    "comparison_design": "Both methods share 16 warm-up gates scored on training data. Grammar fills the remaining budget from the frozen grid; MoE requests one schema-constrained top-level gate per call, up to 48 attempts from the same training-only summaries and warm-up scores, listing prior proposals to avoid repeats and varying its deterministic seed per attempt. Candidate evaluation budget is equalized to the number of valid unique MoE proposals; report any shortfall from 64.",
+    "comparison_design": "Both methods share 16 warm-up gates scored on training data. Grammar fills the remaining budget from the frozen grid; MoE requests one plain-JSON top-level gate per call, up to 48 attempts from the same training-only summaries and warm-up scores, listing prior proposals to avoid repeats and varying its deterministic seed per attempt. Strict local validation rejects invalid or out-of-grid proposals. Candidate evaluation budget is equalized to the number of valid unique MoE proposals; report any shortfall from 64.",
     "solver_role": "No SAT/MaxSAT solver is used in this pilot. The comparison concerns gate candidate generation and held-out selection, not solver-based formula optimization.",
     "moe_temperature": 0.0,
     "moe_seed": 20261130,
     "moe_proposal_batch_size": 1,
     "moe_max_proposal_attempts": 48,
-    "moe_num_predict": 256,
-    "moe_output_format": "Ollama JSON Schema for one top-level gate object, with each field enumerated from the frozen gate grid; raw response hash and bounded preview recorded per attempt",
-    "model_generation_timeout_seconds": 3600,
+    "moe_num_predict": 128,
+    "moe_output_format": "Plain prompt requests one JSON gate object using the frozen finite grid; strict local validation rejects invalid/out-of-grid values; top-level think=low; response hash and bounded preview plus thinking-field length/hash recorded per attempt (raw reasoning is not stored)",
+    "moe_thinking": "low",
+    "model_generation_timeout_seconds": 900,
     "comparison_candidate_count": "the same number of valid, unique, compiled gates from each method; report proposed, invalid, duplicate, and scored counts",
     "selection_rule": "Primary gate must have >=20 completed training trades across >=5 training pairs and a positive 90% non-overlapping-block-bootstrap lower bound; among eligible gates choose highest validation block-level net return. If none qualify, select the highest validation block-return candidate for an explicitly labeled diagnostic held-out comparison only; it is not evidence-eligible and cannot be promoted. Ties use fewer trades then canonical gate JSON."
   },

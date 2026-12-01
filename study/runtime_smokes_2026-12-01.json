@@ -1,0 +1,85 @@
+{
+  "date": "2026-12-01",
+  "purpose": "Diagnose local model response formatting before the held-out comparison.",
+  "status": "runtime-only; not market evidence; no validation or locked-test data accessed",
+  "model": {
+    "name": "gpt-oss:20b",
+    "digest": "f38aa0c53da5f8c49d08c43a99df24ff53167fe68e24664a7777288e7656fdfe",
+    "parent": "dhiltgen/gpt-oss:20b-llamacpp",
+    "quantization": "MXFP4",
+    "ollama_version": "0.30.10",
+    "capabilities": ["completion", "tools", "thinking"],
+    "template_sha256": "fa6710a93d78da62641e192361344be7a8c0a1c3737f139cf89f20ce1626b99c"
+  },
+  "attempts": [
+    {
+      "request": "think=false, plain text, 32-token cap",
+      "result": "empty final response; thinking field contained 119 characters",
+      "eval_tokens": 32,
+      "done_reason": "length"
+    },
+    {
+      "request": "think=low, plain text asking for exactly OK",
+      "result": "success",
+      "response": "OK",
+      "response_sha256": "565339bc4d33d72817b583024112eb7f5cdf3e5eef0252d6ec1b9c9a94e12bb3",
+      "eval_tokens": 18,
+      "thinking_field_chars": 21,
+      "done_reason": "stop",
+      "total_duration_ns": 93269005307
+    },
+    {
+      "request": "think=low with server-side JSON Schema",
+      "result": "empty final response",
+      "eval_tokens": 83,
+      "thinking_field_chars": 0,
+      "done_reason": "stop",
+      "total_duration_ns": 425937091017
+    },
+    {
+      "request": "think=low with Ollama JSON format mode",
+      "result": "empty final response",
+      "eval_tokens": 57,
+      "thinking_field_chars": 0,
+      "done_reason": "stop",
+      "total_duration_ns": 294672106740
+    },
+    {
+      "request": "think=low plain JSON prompt with exact allowed gate values",
+      "result": "success; strict local validator accepted the gate",
+      "gate": {
+        "flow_window_s": 10,
+        "flow_threshold": 0.3,
+        "depth_threshold": 0.45,
+        "spread_cap_bps": 60,
+        "entry_slope_threshold": 0.04,
+        "exit_feature": "depth_ratio",
+        "exit_threshold": -0.35
+      },
+      "response_sha256": "68c0b4d0913d10e411e6895701626d6549efa7c4ece01a13f482fe767ca547da",
+      "eval_tokens": 66,
+      "thinking_field_chars": 26,
+      "done_reason": "stop",
+      "total_duration_ns": 283597106740
+    },
+    {
+      "request": "study.moe_candidates on a synthetic summary, target one gate, think=low, plain JSON, num_predict=128",
+      "result": "success; one unique in-grid gate accepted",
+      "gate": {
+        "flow_window_s": 30,
+        "flow_threshold": 0.2,
+        "depth_threshold": null,
+        "spread_cap_bps": 40,
+        "entry_slope_threshold": 0.04,
+        "exit_feature": "flow10",
+        "exit_threshold": -0.2
+      },
+      "prompt_sha256": "341e40ad8079acadbddf64fac694900b549e4a2e61fce3d19a5e87ea3754ac07",
+      "response_sha256": "324055b80efb5ddb7db14e244649febf13d0a3ce3321878876082a515ec33dca",
+      "eval_tokens": 66,
+      "thinking_field_chars": 35,
+      "done_reason": "stop"
+    }
+  ],
+  "interpretation": "Only the plain JSON prompt path produced a validated candidate. These synthetic runtime checks establish neither trading performance nor a deployable signal."
+}
