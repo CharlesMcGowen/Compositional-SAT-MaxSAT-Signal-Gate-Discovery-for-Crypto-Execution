@@ -342,7 +342,7 @@ class PaperEngineTest(unittest.TestCase):
                 "fill_definition": "assumed only", "max_fill_latency_seconds": 4,
                 "freshness_source": "proxy"},
             "time_split_utc": {"train": [0, 2], "validation": [2, 4],
-                               "final_time_test": [4, 6]},
+                               "test": [4, 6]},
             "pair_split": {"train": ["AAAUSD"], "heldout": ["BBBUSD"]},
             "search_counts": {"finite_grid_size": 16000},
             "selected": {}, "locked_test": {}, "portfolio": {},
@@ -355,6 +355,7 @@ class PaperEngineTest(unittest.TestCase):
         self.assertIn("CC BY-NC-SA 4.0", report)
         self.assertIn("freeze-hash", report)
         self.assertIn("has not been established", report)
+        self.assertIn("1970-01-01", report)
 
     def test_trade_outcome_export_keeps_trade_rows_but_omits_quote_times_and_prices(self):
         trade = {"venue": "Kraken", "pair": "AAAUSD", "gate_id": "gate-1",

@@ -75,6 +75,9 @@ def write_trade_outcomes(results,path):
 def render(results, transfer=None):
     protocol=results["execution"]
     splits=results["time_split_utc"]
+    test_window=splits.get("test",splits.get("final_time_test"))
+    if test_window is None:
+        raise ValueError("results are missing the locked test time window")
     counts=results.get("search_counts",{})
     freeze=results.get("gate_freeze_manifest",{})
     lines=["# Grammar vs. MoE-assisted gate search: pilot results", "",
@@ -88,7 +91,7 @@ def render(results, transfer=None):
       f"- Kraken archive cadence: {protocol['sample_seconds']} s; time split: "
       f"train {utc(splits['train'][0])}–{utc(splits['train'][1])}, validation "
       f"{utc(splits['validation'][0])}–{utc(splits['validation'][1])}, locked test "
-      f"{utc(splits['final_time_test'][0])}–{utc(splits['final_time_test'][1])}.",
+      f"{utc(test_window[0])}–{utc(test_window[1])}.",
       f"- Pair split: {len(results['pair_split']['train'])} training pairs and "
       f"{len(results['pair_split']['heldout'])} hash-held-out pairs ({', '.join(results['pair_split']['heldout'])}).",
       f"- Search grid: {counts.get('finite_grid_size','n/a')} configurations; candidate budget "
