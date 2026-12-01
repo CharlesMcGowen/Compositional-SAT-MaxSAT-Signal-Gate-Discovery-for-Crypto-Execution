@@ -101,7 +101,7 @@
     "primary_unit": "net return on actually filled notional",
     "block": "non-overlapping 6-hour blocks",
     "uncertainty": "paired bootstrap resampling non-overlapping 6-hour time blocks, 10,000 resamples; report 90% and 95% intervals, with the small block count disclosed",
-    "minimum_evidence": "gates below 20 forward-test completed trades are early evidence only",
+    "minimum_evidence": "gates below 20 completed historical locked-test trades are early evidence only; this is not live forward trading",
     "required_trade_fields": [
       "venue", "pair", "gate_id", "entry_time", "exit_time", "requested_usd",
       "filled_usd", "assumed_fill_percent", "execution_mode", "gross_mid_edge_usd",

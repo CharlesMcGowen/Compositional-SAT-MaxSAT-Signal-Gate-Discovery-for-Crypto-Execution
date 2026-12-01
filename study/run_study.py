@@ -702,7 +702,7 @@ def main():
       "training_summary_only":summary,"statistics":{"block_seconds":BLOCK,"bootstrap_resamples":BOOTSTRAPS,
         "selection_min_train_trades":20,"selection_min_train_pairs":5,"selection_train_lcb90_gt":0.,
         "diagnostic_fallback":"if no gate passes training eligibility, select the highest validation block-return gate only for a clearly labeled diagnostic locked-test comparison; never evidence-eligible or promotable",
-        "minimum_forward_trades_for_established_evidence":20}}
+        "minimum_heldout_test_trades_for_established_evidence":20}}
     frozen=freeze_gate_manifest(out/"frozen-gates.json",selected,
       {"grammar":grammar,"moe":moe},result["protocol_sha256"],result["runner_sha256"],
       cache_hash,count,modelmeta)
