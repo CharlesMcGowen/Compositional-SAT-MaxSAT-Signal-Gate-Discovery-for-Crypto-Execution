@@ -132,8 +132,10 @@ def render(results, transfer=None):
     for method,selected in results.get("selected",{}).items():
         lines.append(f"| {method} | {selected.get('status')} | `{selected.get('gate_id','n/a')}` | "
                      f"`{json.dumps(selected.get('gate',{}),sort_keys=True)}` |")
-    lines += ["", "### Selected-gate validation outcomes", "",
-      "Validation data selected among gates that passed the training eligibility rule. These values are not test results.",
+    eligibility_note=("Selected gates passed the training eligibility rule. These values are validation results, not test results."
+      if any(s.get("evidence_eligible") for s in results.get("selected",{}).values()) else
+      "No gate met the training eligibility rule; the displayed selection is a diagnostic fallback only. These validation values are not evidence of an eligible gate or test results.")
+    lines += ["", "### Selected-gate validation outcomes", "", eligibility_note,
       "", "| Method | Trades | Pairs | Net USD | Net / filled | Spread cost | Fees | Mean 6h block | LCB90 | 90% block CI | Realized DD |",
       "|---|---:|---:|---:|---:|---:|---:|---:|---:|---|---:|"]
     for method,selected in results.get("selected",{}).items():

@@ -356,6 +356,7 @@ class PaperEngineTest(unittest.TestCase):
         self.assertIn("freeze-hash", report)
         self.assertIn("has not been established", report)
         self.assertIn("1970-01-01", report)
+        self.assertIn("No gate met the training eligibility rule", report)
 
     def test_trade_outcome_export_keeps_trade_rows_but_omits_quote_times_and_prices(self):
         trade = {"venue": "Kraken", "pair": "AAAUSD", "gate_id": "gate-1",

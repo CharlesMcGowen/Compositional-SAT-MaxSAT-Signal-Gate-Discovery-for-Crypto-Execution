@@ -13,6 +13,15 @@ The MoE proposer asks for one plain-JSON gate per request using Ollama's `think=
 
 R7 was retained as an aborted diagnostic: the first two valid proposals had the same response hash as each other and as the synthetic smoke gate, before validation or locked-test access. Protocol v2.4 removes the concrete placeholder from the prompt and bounds repeated no-new-gate attempts. See `diagnostics/aborted-r7.json`; R7 is not included in study results.
 
+## Locked pilot result: R8
+
+- [Full report](results/locked-pilot-r8/REPORT.md)
+- [Compact completed-trade outcomes](results/locked-pilot-r8/REPORT.trade-outcomes.csv)
+- [Binance transfer diagnostic data](results/locked-pilot-r8/binance-transfer.json)
+- [Data and license notice](results/locked-pilot-r8/DATA_NOTICE.md)
+
+R8 completed the predeclared 20-pair training/validation and 25-pair locked test, but the MoE generated only one valid new gate in four attempts; three responses were malformed or truncated at the output limit. Both methods selected the same diagnostic fallback gate, and neither method produced a training-eligible gate. The shared-cash replay was negative at every assumed fill level. The Binance transfer check had no historical BBO, fees, latency, queue, or executable fills, so it is a gross-response diagnostic only. These results do not support live deployment or a claim of profitability.
+
 Entry gates combine signed trade flow, spread, optional resting-depth imbalance, and an optional positive trailing 30-second log-depth slope. The slope condition is a first-class grammar/MoE parameter so the search can represent buy pressure that is accompanied by recovering bid-versus-ask depth.
 
 Flow is eligible only when all sampled bins in its 10- or 30-second window contain finite trade fields. The 30-second trade-rate and robust volatility logs include their usable observation counts. Rolling volatility MAD is left missing when fewer than 12 of 15 returns are available, rather than warning on an all-missing gap window.
