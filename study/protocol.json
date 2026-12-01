@@ -1,0 +1,115 @@
+{
+  "study_id": "grammar-vs-moe-crypto-microstructure-v1",
+  "protocol_version": "1.1",
+  "status": "preregistered_pilot_pending_execution",
+  "created_utc": "2026-11-30",
+  "amended_utc": "2026-12-01",
+  "amendments": [
+    "Enforce the same exact finite candidate grid for both methods; reject model proposals outside that grid.",
+    "Use the first subsequent fresh 2-second quote sample within 4 seconds after a signal; record assumed sample-to-fill delay. This is a replay assumption, not measured network or venue latency."
+  ],
+  "primary_question": "Does training-only MoE candidate generation improve held-out net outcome over a grammar-only gate search under equal candidate and evaluation budgets?",
+  "sources": {
+    "kraken": {
+      "kind": "research recorder archive",
+      "cadence_seconds": 2,
+      "start_utc": "2026-11-22T04:00:00Z",
+      "end_utc": "2026-11-26T18:00:00Z",
+      "files": [
+        "/mnt/14tb/sabrina-model-data/kraken-ws-2s/analysis/second_bins_2s.npz",
+        "/mnt/14tb/sabrina-model-data/kraken-ws-2s/analysis/second_bins_2s_2026-11-23T18_to_26T18.npz"
+      ],
+      "features_available": ["sampled best bid/ask", "top bid/ask size", "2-second buyer/seller notional", "sampled trade count", "sampled depth imbalance", "last event timestamp"],
+      "limitations": ["2-second sampled snapshots, not lossless L2 event data", "no full book walk beyond best quote", "last_quote_received and last_sample_at are empty; last_ts is only a sampled-event freshness proxy", "recorder status reports reconnects/subscription errors"]
+    },
+    "binance": {
+      "kind": "public historical USD-M futures research archive",
+      "data": ["aggTrades", "bookDepth"],
+      "test_window_utc": ["2026-11-25T20:00:00Z", "2026-11-26T18:00:00Z"],
+      "cadence_seconds": 30,
+      "limitations": ["no historical best-bid/ask archive found for this date", "depth is cumulative percent-band snapshots, not per-level L2", "cannot validate cross-venue fill price or queue"]
+    }
+  },
+  "universe": {
+    "kraken_pairs": ["XBTUSD", "ETHUSD", "SOLUSD", "XRPUSD", "ADAUSD", "XDGUSD", "LINKUSD", "AVAXUSD", "LTCUSD", "DOTUSD", "BCHUSD", "ETCUSD", "UNIUSD", "AAVEUSD", "TRXUSD", "SUIUSD", "SHIBUSD", "NEARUSD", "ATOMUSD", "FILUSD", "ARBUSD", "OPUSD", "INJUSD", "TONUSD", "WIFUSD"],
+    "pair_alias_note": "The archive has no DOGEUSD symbol; XDGUSD is Kraken's Dogecoin/USD symbol and substitutes the same underlying asset before outcomes are examined.",
+    "pair_holdout_rule": "sort the fixed Kraken pair universe by SHA256('pair-holdout-v1:' + pair); first 5 are never used for candidate generation or validation",
+    "training_pairs": 20,
+    "held_out_pairs": 5,
+    "binance_mapping": "XBTUSD -> BTCUSDT; XDGUSD -> DOGEUSDT; otherwise remove USD and append USDT; keep only symbols with checksum-valid archive files"
+  },
+  "splits": {
+    "train": ["2026-11-22T04:00:00Z", "2026-11-24T22:00:00Z"],
+    "validation": ["2026-11-24T22:00:00Z", "2026-11-25T20:00:00Z"],
+    "final_time_test": ["2026-11-25T20:00:00Z", "2026-11-26T18:00:00Z"],
+    "pair_test": "final_time_test on the five hash-held-out pairs",
+    "purge_seconds": 60,
+    "candidate_generation_data": "training window and 20 training pairs only",
+    "candidate_selection_data": "validation window and 20 training pairs only",
+    "locked_test": "final_time_test; opened only after both methods and selected gates are frozen"
+  },
+  "search": {
+    "candidate_budget_each_method": 64,
+    "grammar": "seeded sample of unique gates from the exact grid_values below",
+    "grid_values": {
+      "flow_window_s": [10, 30],
+      "flow_threshold": [0.1, 0.2, 0.3, 0.45],
+      "depth_threshold": [null, 0.15, 0.3, 0.45, 0.6],
+      "entry_slope_threshold": [null, 0.02, 0.04, 0.08, 0.16],
+      "spread_cap_bps": [25, 40, 60, 90, 120],
+      "exit_feature": ["flow10", "flow30", "depth_ratio", "depth_slope_30s"],
+      "exit_threshold": [-0.1, -0.2, -0.35, -0.5]
+    },
+    "grid_size": 16000,
+    "moe_model": "gpt-oss:20b via local Ollama; prompt receives training-only feature/outcome summaries and exact allowed grid values; out-of-grid proposals are rejected",
+    "comparison_design": "Both methods share 16 warm-up gates scored on training data. Grammar fills the remaining budget from the frozen grid; MoE proposes the remaining gates from the same training-only summaries and warm-up scores. Candidate evaluation budget is equalized to the number of valid unique MoE proposals.",
+    "solver_role": "No SAT/MaxSAT solver is used in this pilot. The comparison concerns gate candidate generation and held-out selection, not solver-based formula optimization.",
+    "moe_temperature": 0.0,
+    "moe_seed": 20261130,
+    "comparison_candidate_count": "the same number of valid, unique, compiled gates from each method; report proposed, invalid, duplicate, and scored counts",
+    "selection_rule": "Primary gate must have >=20 completed training trades across >=5 training pairs and a positive 90% non-overlapping-block-bootstrap lower bound; among eligible gates choose highest validation block-level net return. If none qualify, select the highest validation block-return candidate for an explicitly labeled diagnostic held-out comparison only; it is not evidence-eligible and cannot be promoted. Ties use fewer trades then canonical gate JSON."
+  },
+  "gate_schema": {
+    "entry": "fresh quote AND finite complete-window positive 10s or 30s signed trade-flow ratio above threshold AND optional log(best_bid_notional/best_ask_notional) above threshold AND optional trailing 30-second log-depth change above threshold AND spread_bps <= fixed cap",
+    "exit": "one of negative signed trade-flow ratio, falling log best-bid/best-ask size ratio, or downward 30s depth slope; exits are causal and do not use a time stop",
+    "crossing": "signals fire on false-to-true transition; 30-second post-exit cooldown; one position per pair"
+  },
+  "execution": {
+    "primary": {
+      "mode": "taker at the next valid recorded quote",
+      "latency": "fill at the first subsequent fresh 2-second sample, no later than 4 seconds after the signal; otherwise classify the order unfilled",
+      "fee_each_side": 0.006,
+      "order_size_usd": 750,
+      "gate_search_fill_assumption": 0.55,
+        "fill_percentage_scenarios": [25, 55, 100],
+        "fill_percentage_definition": "assumed fraction of each submitted order that fills (25%, 55%, or 100%); entry requests remain $750 and exit requests target the remaining position. Fill is capped by observed fresh best-quote notional depth at the selected fill sample; the rest is recorded as unfilled. This is an execution sensitivity, not an AI profit share or guaranteed fill rate.",
+      "depth": "best bid/ask size only; no extrapolated deeper-book fill",
+      "open_position_at_window_end": "censored, report marked-to-market separately, never count as realized"
+    },
+    "maker": {
+      "fee_each_side": 0.003,
+      "status": "sensitivity only; first-subsequent-fresh-sample best-bid buy and best-ask sell within 4 seconds are an optimistic queue-unverified proxy; passive fills cannot be validated from sampled archive"
+    },
+    "portfolio": {
+      "initial_cash_usd": 1000,
+      "order_size_usd": 750,
+      "risk_priority": "risk-reducing exits first; the selected gate's validation lower confidence bound is common across its pairs; simultaneous entries therefore use canonical pair name, with no held-out-pair outcomes used for priority",
+      "cash_rule": "no leverage; reserve notional plus entry fee; reject and count an entry when available cash is insufficient"
+    }
+  },
+  "statistics": {
+    "primary_unit": "net return on actually filled notional",
+    "block": "non-overlapping 6-hour blocks",
+    "uncertainty": "paired bootstrap resampling non-overlapping 6-hour time blocks, 10,000 resamples; report 90% and 95% intervals, with the small block count disclosed",
+    "minimum_evidence": "gates below 20 forward-test completed trades are early evidence only",
+      "required_trade_fields": ["venue", "pair", "gate_id", "entry_time", "exit_time", "requested_usd", "filled_usd", "assumed_fill_percent", "execution_mode", "net_usd", "realized_net_usd", "fees_usd", "data_quality"],
+      "required_execution_leg_fields": ["side", "signal_time", "fill_time", "event_ts", "recv_ts", "window_end_ts", "signal_reason", "quote_age_ms", "spread_bps", "trade_rate_30s", "trade_obs_n_30s", "vol_mad_30s", "vol_mad_n_30s", "requested_usd", "filled_usd", "assumed_fill_percent", "fill_fraction_of_order", "fill_price", "visible_l1_notional_usd", "fee_usd", "realized_net_usd", "exit_reason", "data_quality"]
+  },
+  "data_license": {
+    "binance_vision_terms_checked": "https://github.com/binance/binance-public-data/blob/master/TERMS_AND_CONDITIONS.md (version 1.0, last updated 2026-08-26; checked 2026-12-01)",
+    "restriction": "CC BY-NC-SA 4.0, non-commercial research only; do not use resulting Binance-derived gate selection for live or commercial execution; do not redistribute raw archives",
+    "kraken": "locally recorded data; raw quote/time rows remain private in this study; the Kraken API guide requires prior permission for certain non-personal commercial uses of public endpoint data",
+    "kraken_api_terms": "https://docs-legacy.kraken.com/api/docs/guides/global-intro/",
+    "publication_policy": "publish methods and aggregate results only; retain private Kraken trade-level output outside the public repository unless its data rights are confirmed"
+  }
+}
