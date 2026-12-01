@@ -79,7 +79,8 @@ class PaperEngineTest(unittest.TestCase):
             if url.endswith("/api/generate"):
                 generation_calls.append((payload, timeout))
                 gate = proposed[len(generation_calls)-1]
-                return {"response": json.dumps({"gates": [gate]}), "eval_count": 70,
+                response_doc = {"gates": [gate]} if len(generation_calls) == 1 else gate
+                return {"response": json.dumps(response_doc), "eval_count": 70,
                         "prompt_eval_count": 300, "eval_duration": 1000,
                         "load_duration": 0}
             self.fail(f"unexpected URL: {url}")
@@ -104,6 +105,9 @@ class PaperEngineTest(unittest.TestCase):
         self.assertEqual(second_prompt["z_prior_proposed_gates"], [proposed[0]])
         self.assertNotEqual(meta["prompt_sha256"][0], meta["prompt_sha256"][1])
         self.assertEqual([row["new_valid_unique_count"] for row in meta["proposal_batches"]], [1, 1])
+        self.assertEqual(meta["proposal_batches"][1]["returned_gate_count"], 1)
+        self.assertEqual(meta["proposal_batches"][1]["parse_error"], None)
+        self.assertIn('"flow_window_s": 30', meta["proposal_batches"][1]["response_preview"])
 
     def test_full_fill_uses_next_observations_and_reconciles_cash(self):
         result = self.replay(1.0)

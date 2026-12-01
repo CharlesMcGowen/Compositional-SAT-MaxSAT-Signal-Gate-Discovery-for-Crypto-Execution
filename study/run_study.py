@@ -367,13 +367,22 @@ def moe_candidates(model,api,warm,warm_scores,summary,target,request_timeout_sec
         usage["generated_tokens"]+=int(result.get("eval_count",0) or 0)
         usage["inference_duration_ns"]+=int(result.get("eval_duration",0) or 0)
         usage["model_load_duration_ns"]+=int(result.get("load_duration",0) or 0)
-        before=len(base); malformed_before=malformed
+        before=len(base); malformed_before=malformed; parse_error=None
+        response_text=str(result.get("response","{}"))
         try:
-            response_doc=json.loads(result.get("response","{}"))
-            proposed=response_doc.get("gates",[])
-            if not isinstance(proposed,list): raise ValueError("gates must be a JSON list")
-        except Exception:
-            proposed=[]; malformed+=1
+            response_doc=json.loads(response_text)
+            if isinstance(response_doc,dict) and isinstance(response_doc.get("gates"),list):
+                proposed=response_doc["gates"]
+            elif isinstance(response_doc,dict) and isinstance(response_doc.get("gates"),dict):
+                proposed=[response_doc["gates"]]
+            elif isinstance(response_doc,dict) and valid_gate(response_doc) is not None:
+                # Accept a single valid gate object when a model obeys the gate
+                # schema but omits the requested outer {"gates": [...]} wrapper.
+                proposed=[response_doc]
+            else:
+                proposed=[]; malformed+=1; parse_error="missing gates list or valid gate object"
+        except Exception as exc:
+            proposed=[]; malformed+=1; parse_error=f"{type(exc).__name__}: {exc}"
         for item in proposed:
             g=valid_gate(item)
             if g is None: invalid+=1
@@ -384,8 +393,10 @@ def moe_candidates(model,api,warm,warm_scores,summary,target,request_timeout_sec
         attempt_records.append({"attempt":attempts,"seed":SEED+attempts-1,
           "prompt_sha256":prompt_hash,"requested_gate_count":requested,
           "returned_gate_count":len(proposed),"new_valid_unique_count":len(base)-before,
-          "generated_tokens":int(result.get("eval_count",0) or 0),"malformed_json":malformed>malformed_before})
-        print(f"moe proposal attempt {attempts}/{max_attempts}: requested={requested} returned={len(proposed)} new_unique={len(base)-before}",flush=True)
+          "generated_tokens":int(result.get("eval_count",0) or 0),"malformed_json":malformed>malformed_before,
+          "parse_error":parse_error,"response_sha256":hashlib.sha256(response_text.encode()).hexdigest(),
+          "response_preview":response_text[:500]})
+        print(f"moe proposal attempt {attempts}/{max_attempts}: requested={requested} returned={len(proposed)} new_unique={len(base)-before} parse_error={parse_error!r} response={response_text[:180]!r}",flush=True)
     arch=model_info.get("model_info",{})
     arch_fields={k:v for k,v in arch.items() if any(token in k for token in
       ("architecture","expert","block_count","parameter_count","context_length"))}
