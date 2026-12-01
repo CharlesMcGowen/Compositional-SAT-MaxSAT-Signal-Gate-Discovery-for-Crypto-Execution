@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""Render a reproducible Markdown summary from private pilot result JSON."""
-import argparse, json
+"""Render a reproducible Markdown summary and compact trade outcomes."""
+import argparse, csv, json
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -29,6 +29,42 @@ def metric_row(method, cohort, fill, mode, s):
             f"[{pct(ci[0])}, {pct(ci[1])}] | {usd(s.get('fees_usd'))} | "
             f"{usd(s.get('max_realized_drawdown_usd'))} | {s['censored_positions']} | "
             f"{s['unfilled_orders']} | {s['n_6h_blocks_with_trades']}/{s['n_6h_blocks']} |")
+
+
+TRADE_FIELDS=["venue","method","cohort","pair","gate_id","assumed_fill_percent",
+              "execution_mode","trade_index_for_pair","requested_usd","filled_usd",
+              "gross_mid_edge_usd","fees_usd","net_usd","net_return_pct",
+              "hold_seconds","exit_reason","data_quality"]
+
+def write_trade_outcomes(results,path):
+    """Write one row per closed test trade without raw quote times or prices."""
+    path=Path(path); path.parent.mkdir(parents=True,exist_ok=True); count=0
+    with path.open("w",encoding="utf-8",newline="") as f:
+        writer=csv.DictWriter(f,fieldnames=TRADE_FIELDS,extrasaction="ignore")
+        writer.writeheader()
+        for method,cohorts in sorted(results.get("locked_test",{}).items()):
+            for cohort,data in sorted(cohorts.items()):
+                for fill,modes in sorted(data.items(),key=lambda item:float(item[0])):
+                    for mode,record in sorted(modes.items()):
+                        pair_counts={}
+                        for trade in record.get("trades",[]):
+                            pair=trade.get("pair","unknown")
+                            pair_counts[pair]=pair_counts.get(pair,0)+1
+                            filled=trade.get("filled_usd") or 0.
+                            net=trade.get("net_usd")
+                            writer.writerow({
+                              "venue":trade.get("venue","Kraken"),"method":method,"cohort":cohort,
+                              "pair":pair,"gate_id":trade.get("gate_id"),
+                              "assumed_fill_percent":float(fill),"execution_mode":mode,
+                              "trade_index_for_pair":pair_counts[pair],
+                              "requested_usd":trade.get("requested_usd"),"filled_usd":filled,
+                              "gross_mid_edge_usd":trade.get("gross_mid_edge_usd"),
+                              "fees_usd":trade.get("fees_usd"),"net_usd":net,
+                              "net_return_pct":(100.*net/filled if net is not None and filled else None),
+                              "hold_seconds":trade.get("hold_seconds"),"exit_reason":trade.get("exit_reason"),
+                              "data_quality":trade.get("data_quality")})
+                            count+=1
+    return count
 
 
 def render(results, transfer=None):
@@ -165,6 +201,7 @@ def render(results, transfer=None):
       "Gates with fewer than 20 completed test trades are early evidence only.",
       "- Historical results do not establish live or forward profitability. No live WebSocket paper-forward period was collected.",
       "- Trade-level test ledger is `locked-test-trades.jsonl` and should remain private unless data rights permit release.",
+      "- The accompanying compact trade-outcomes CSV contains one row per completed test trade but omits event timestamps and execution prices; it is an assumed paper-fill result, not a record of actual orders or fills.",
       "", "### Data licensing", "",
       "Binance Vision terms designate these archives CC BY-NC-SA 4.0, limit use to non-commercial research, and prohibit live "
       "proprietary execution, automated commercial order generation and compensated signal distribution without a separate license. "
@@ -179,12 +216,16 @@ def render(results, transfer=None):
 def main():
     ap=argparse.ArgumentParser()
     ap.add_argument("--results",required=True); ap.add_argument("--binance")
-    ap.add_argument("--out",required=True); x=ap.parse_args()
+    ap.add_argument("--out",required=True); ap.add_argument("--trade-outcomes-out")
+    x=ap.parse_args()
     results=json.loads(Path(x.results).read_text(encoding="utf-8"))
     transfer=json.loads(Path(x.binance).read_text(encoding="utf-8")) if x.binance else None
     out=Path(x.out); out.parent.mkdir(parents=True,exist_ok=True)
     out.write_text(render(results,transfer),encoding="utf-8")
-    print(json.dumps({"report":str(out),"selected":list(results.get("selected",{})),
+    trades_out=Path(x.trade_outcomes_out) if x.trade_outcomes_out else out.with_name(out.stem+".trade-outcomes.csv")
+    trade_count=write_trade_outcomes(results,trades_out)
+    print(json.dumps({"report":str(out),"trade_outcomes":str(trades_out),"trade_rows":trade_count,
+                      "selected":list(results.get("selected",{})),
                       "cross_venue_included":transfer is not None}))
 
 

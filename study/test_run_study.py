@@ -1,5 +1,6 @@
 """Small deterministic paper-engine checks using synthetic observations."""
 import unittest
+import csv
 import json
 import tempfile
 from pathlib import Path
@@ -175,6 +176,24 @@ class PaperEngineTest(unittest.TestCase):
         self.assertIn("CC BY-NC-SA 4.0", report)
         self.assertIn("freeze-hash", report)
         self.assertIn("has not been established", report)
+
+    def test_trade_outcome_export_keeps_trade_rows_but_omits_quote_times_and_prices(self):
+        trade = {"venue": "Kraken", "pair": "AAAUSD", "gate_id": "gate-1",
+                 "requested_usd": 750.0, "filled_usd": 100.0,
+                 "gross_mid_edge_usd": 4.0, "fees_usd": 1.2, "net_usd": 2.8,
+                 "hold_seconds": 120, "exit_reason": "flow10", "data_quality": "assumed",
+                 "entry_time": 123, "exit_time": 456, "entry_price": 1.0, "exit_price": 1.1}
+        result = {"locked_test": {"grammar": {"known_pairs_time_test": {
+            "55": {"taker": {"trades": [trade]}}}}}}
+        with tempfile.TemporaryDirectory(dir=Path(__file__).parent) as tmp:
+            path = Path(tmp) / "trades.csv"
+            count = render_report.write_trade_outcomes(result, path)
+            with path.open(encoding="utf-8", newline="") as f:
+                rows = list(csv.DictReader(f))
+        self.assertEqual(count, 1)
+        self.assertEqual(rows[0]["net_return_pct"], "2.8")
+        self.assertNotIn("entry_time", rows[0])
+        self.assertNotIn("entry_price", rows[0])
 
     def test_cross_venue_partial_gate_uses_symmetric_bands_and_exact_30s_slope(self):
         start = transfer.START

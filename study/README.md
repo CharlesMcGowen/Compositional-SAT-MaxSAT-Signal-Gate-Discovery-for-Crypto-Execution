@@ -28,8 +28,9 @@ Outputs:
 - results.json: source hashes, protocol and runner hashes, candidate counts, settings, train/validation results, selected gates, held-out results by fill scenario and venue cohort, and shared-cash portfolio replays.
 - frozen-gates.json: timestamped, fsynced candidate-set hashes and validation-selected gates saved immediately before the locked-test replay; results.json records its hash and the test-open time.
 - locked-test-trades.jsonl: trade-level paper outcomes.
+- REPORT.trade-outcomes.csv: one row per completed test trade with gate, pair, fill scenario, fees, net result, and holding time; exact event timestamps and fill prices are omitted.
 - protocol.json: frozen split, pair universe, search space, fees, fill assumptions, portfolio and statistics.
-- render_report.py: creates a methods/results summary while keeping the trade-level ledger separate.
+- render_report.py: creates a methods/results summary and compact trade outcomes while keeping the full event ledger separate.
 
 Raw market data and model weights are never copied into this repository.
 
