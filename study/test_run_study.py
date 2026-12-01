@@ -109,6 +109,17 @@ class PaperEngineTest(unittest.TestCase):
         self.assertEqual(meta["proposal_batches"][1]["parse_error"], None)
         self.assertIn('"flow_window_s": 30', meta["proposal_batches"][1]["response_preview"])
 
+    def test_zero_moe_proposals_abort_before_validation_and_write_audit(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            meta = {"valid_unique_proposals": 0, "attempts": 2,
+                    "proposal_batches": [{"parse_error": "missing gates"}]}
+            with self.assertRaisesRegex(RuntimeError, "stopped before validation"):
+                study.require_moe_proposals(tmp, meta, "protocol", "runner", "features")
+            audit = json.loads((Path(tmp) / "moe-proposal-abort.json").read_text())
+        self.assertEqual(audit["status"], "aborted_before_validation")
+        self.assertTrue(audit["locked_test_not_opened"])
+        self.assertEqual(audit["model_generation"]["proposal_batches"][0]["parse_error"], "missing gates")
+
     def test_full_fill_uses_next_observations_and_reconciles_cash(self):
         result = self.replay(1.0)
         self.assertEqual(result["completed_trades"], 1)

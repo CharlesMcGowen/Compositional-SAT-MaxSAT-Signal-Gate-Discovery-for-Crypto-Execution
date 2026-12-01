@@ -418,6 +418,19 @@ def eval_lib(gs,pairs,fs,t,start,end,frac,tag):
         out.append(result)
         if i%16==0 or i==len(gs): print(f"{tag} {i}/{len(gs)} gates {time.time()-t0:.1f}s",flush=True)
     return out
+def require_moe_proposals(out,modelmeta,protocol_hash,runner_hash,feature_hash):
+    """Refuse a no-op model comparison and preserve its proposal audit before validation."""
+    if int(modelmeta.get("valid_unique_proposals",0))>0:
+        return
+    audit={"status":"aborted_before_validation","locked_test_not_opened":True,
+      "reason":"zero valid unique MoE proposals; shared warm-up gates do not count as MoE candidates",
+      "protocol_sha256":protocol_hash,"runner_sha256":runner_hash,
+      "feature_cache_sha256":feature_hash,"model_generation":modelmeta}
+    path=Path(out)/"moe-proposal-abort.json"
+    with path.open("w",encoding="utf-8",newline="\n") as f:
+        json.dump(audit,f,indent=2,allow_nan=False); f.write("\n"); f.flush(); os.fsync(f.fileno())
+    raise RuntimeError(f"MoE proposal run produced no valid unique gates; stopped before validation. Audit: {path}")
+
 def choose(train,val):
     ok={x["gate_id"] for x in train if x["completed_trades"]>=20 and x["pairs_traded"]>=5 and x["lcb90_block_return"]>0}
     candidates=[x for x in val if x["gate_id"] in ok]
@@ -691,6 +704,7 @@ def main():
     model_started=time.perf_counter()
     moe,modelmeta=moe_candidates(x.model,x.ollama,warm,warm_scores,summary,x.candidate_budget,model_timeout)
     model_generation_seconds=time.perf_counter()-model_started
+    require_moe_proposals(out,modelmeta,sha(Path(__file__).with_name("protocol.json")),sha(__file__),cache_hash)
     count=min(len(moe),x.candidate_budget); moe=moe[:count]
     grammar=warm+sample_grid(max(0,count-len(warm)),SEED,warm)
     print("held-out pairs",held,"training pairs",len(trainpairs),"candidates",len(grammar),len(moe),flush=True)
