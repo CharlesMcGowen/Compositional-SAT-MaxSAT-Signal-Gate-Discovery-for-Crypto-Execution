@@ -415,6 +415,9 @@ def moe_candidates(model,api,warm,warm_scores,summary,target,request_timeout_sec
           "parse_error":parse_error,"response_sha256":hashlib.sha256(response_text.encode()).hexdigest(),
           "response_preview":response_text[:500]})
         print(f"moe proposal attempt {attempts}/{max_attempts}: requested={requested} returned={len(proposed)} new_unique={len(base)-before} parse_error={parse_error!r} response_sha256={hashlib.sha256(response_text.encode()).hexdigest()} response={response_text[:500]!r}",flush=True)
+        if parse_error is not None:
+            print("stopping MoE retries after a structured-output parse failure",flush=True)
+            break
     arch=model_info.get("model_info",{})
     arch_fields={k:v for k,v in arch.items() if any(token in k for token in
       ("architecture","expert","block_count","parameter_count","context_length"))}

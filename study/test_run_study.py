@@ -127,6 +127,34 @@ class PaperEngineTest(unittest.TestCase):
         self.assertTrue(audit["locked_test_not_opened"])
         self.assertEqual(audit["model_generation"]["proposal_batches"][0]["parse_error"], "missing gates")
 
+    def test_moe_stops_retrying_after_structured_output_parse_failure(self):
+        warm = {"flow_window_s": 10, "flow_threshold": .1, "depth_threshold": .15,
+                "spread_cap_bps": 25, "entry_slope_threshold": .02,
+                "exit_feature": "flow30", "exit_threshold": -.1}
+        calls = []
+        def fake_request(url, payload=None, timeout=360):
+            if url.endswith("/api/tags"):
+                return {"models": [{"name": "gpt-oss:20b", "digest": "model-digest"}]}
+            if url.endswith("/api/version"):
+                return {"version": "test"}
+            if url.endswith("/api/show"):
+                return {"model_info": {}, "details": {}}
+            if url.endswith("/api/generate"):
+                calls.append(payload)
+                return {"response": "reasoning text, not JSON", "eval_count": 5}
+            self.fail(f"unexpected URL: {url}")
+        warm_score = {"completed_trades": 0, "pairs_traded": 0,
+                      "net_return_on_filled_notional": 0., "mean_6h_block_return": 0.,
+                      "lcb90_block_return": 0.}
+        with patch.object(study, "request_json", side_effect=fake_request):
+            gates, meta = study.moe_candidates("gpt-oss:20b", "http://localhost:11435",
+                [warm], [warm_score], {"train_only": True}, 2, request_timeout_seconds=77)
+        self.assertEqual(gates, [warm])
+        self.assertEqual(len(calls), 1)
+        self.assertEqual(meta["attempts"], 1)
+        self.assertEqual(meta["valid_unique_proposals"], 0)
+        self.assertIsNotNone(meta["proposal_batches"][0]["response_sha256"])
+
     def test_full_fill_uses_next_observations_and_reconciles_cash(self):
         result = self.replay(1.0)
         self.assertEqual(result["completed_trades"], 1)
