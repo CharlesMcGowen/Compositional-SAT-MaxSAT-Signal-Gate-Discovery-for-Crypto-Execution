@@ -99,19 +99,19 @@ class PaperEngineTest(unittest.TestCase):
         self.assertEqual([call[0]["options"]["seed"] for call in generation_calls],
                          [study.SEED, study.SEED + 1])
         self.assertEqual([call[0]["options"]["num_predict"] for call in generation_calls],
-                         [1024, 1024])
-        self.assertEqual([call[0]["format"]["properties"]["gates"]["minItems"]
-                          for call in generation_calls], [6, 5])
-        self.assertEqual([call[0]["format"]["properties"]["gates"]["maxItems"]
-                          for call in generation_calls], [6, 5])
-        self.assertEqual(generation_calls[0][0]["format"]["properties"]["gates"]["items"]
-                         ["properties"]["flow_threshold"]["enum"],
+                         [256, 256])
+        self.assertEqual([call[0]["format"]["type"] for call in generation_calls],
+                         ["object", "object"])
+        self.assertEqual([call[0]["format"]["required"] for call in generation_calls],
+                         [list(study.GRID_VALUES), list(study.GRID_VALUES)])
+        self.assertEqual(generation_calls[0][0]["format"]["properties"]["flow_threshold"]["enum"],
                          list(study.GRID_VALUES["flow_threshold"]))
         second_prompt = json.loads(generation_calls[1][0]["prompt"])
-        self.assertEqual(second_prompt["required_exact_gate_count"], 5)
+        self.assertEqual(second_prompt["required_exact_gate_count"], 1)
         self.assertEqual(second_prompt["z_prior_proposed_gates"], [proposed[0]])
         self.assertNotEqual(meta["prompt_sha256"][0], meta["prompt_sha256"][1])
         self.assertEqual([row["new_valid_unique_count"] for row in meta["proposal_batches"]], [1, 1])
+        self.assertEqual([row["requested_gate_count"] for row in meta["proposal_batches"]], [1, 1])
         self.assertEqual(meta["proposal_batches"][1]["returned_gate_count"], 1)
         self.assertEqual(meta["proposal_batches"][1]["parse_error"], None)
         self.assertIn('"flow_window_s": 30', meta["proposal_batches"][1]["response_preview"])

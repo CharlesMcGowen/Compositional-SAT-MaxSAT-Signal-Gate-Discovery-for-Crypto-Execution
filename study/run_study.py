@@ -321,8 +321,8 @@ def valid_gate(x):
         return g
     except (KeyError,ValueError,TypeError): return None
 
-def gate_response_schema(count):
-    """Build an exact-cardinality JSON Schema over the preregistered finite gate grid."""
+def gate_response_schema():
+    """Build a single-gate JSON Schema over the preregistered finite gate grid."""
     types={"flow_window_s":"integer","flow_threshold":"number",
       "depth_threshold":"number","entry_slope_threshold":"number",
       "spread_cap_bps":"number","exit_feature":"string","exit_threshold":"number"}
@@ -332,10 +332,7 @@ def gate_response_schema(count):
         value_schema={"type":types[key],"enum":non_null}
         props[key]=({"anyOf":[{"type":"null"},value_schema]}
                     if len(non_null)!=len(values) else value_schema)
-    gate={"type":"object","properties":props,"required":list(GRID_VALUES),
-      "additionalProperties":False}
-    return {"type":"object","properties":{"gates":{"type":"array","items":gate,
-      "minItems":int(count),"maxItems":int(count)}},"required":["gates"],
+    return {"type":"object","properties":props,"required":list(GRID_VALUES),
       "additionalProperties":False}
 
 def request_json(url,payload=None,timeout=360):
@@ -351,8 +348,8 @@ def moe_candidates(model,api,warm,warm_scores,summary,target,request_timeout_sec
     if digest is None: raise RuntimeError(f"Required model {model!r} is not installed at {api}; refusing to substitute another model")
     server=request_json(api.rstrip("/")+"/api/version")
     model_info=request_json(api.rstrip("/")+"/api/show",{"model":model})
-    batch_size=12
-    max_attempts=5
+    batch_size=1
+    max_attempts=48
     while len(base)<target and attempts<max_attempts:
         attempts+=1
         requested=min(batch_size,target-len(base)+4)
@@ -362,12 +359,10 @@ def moe_candidates(model,api,warm,warm_scores,summary,target,request_timeout_sec
           "net_return":s["net_return_on_filled_notional"],"mean_block_return":s["mean_6h_block_return"],
           "lcb90":s["lcb90_block_return"]} for g,s in zip(warm,warm_scores)],
          "allowed_fields":{k:list(v) for k,v in GRID_VALUES.items()},
-         "output":{"gates":[{"flow_window_s":10,"flow_threshold":.2,"depth_threshold":None,
+         "output":{"flow_window_s":30,"flow_threshold":.2,"depth_threshold":None,
           "entry_slope_threshold":.04,"spread_cap_bps":40,"exit_feature":"flow10","exit_threshold":-.2},
-          {"flow_window_s":30,"flow_threshold":.3,"depth_threshold":.3,
-          "entry_slope_threshold":.08,"spread_cap_bps":60,"exit_feature":"depth_ratio","exit_threshold":-.35}]},
          "propose":requested,"required_exact_gate_count":requested,
-         "constraints":[f"Return exactly {requested} gate objects in the gates array; fewer is an incomplete batch.",
+         "constraints":["Return exactly one gate object matching the JSON schema; do not wrap it in a gates array.",
           "JSON only; no markdown or explanation","no future or price-level features",
           "each gate must use only the listed discrete values","do not repeat warm-up or prior proposed gates"]}
         # Keep changing batch metadata at the end of the serialized prompt. This
@@ -378,8 +373,8 @@ def moe_candidates(model,api,warm,warm_scores,summary,target,request_timeout_sec
         text=json.dumps(prompt,sort_keys=True); prompt_hash=hashlib.sha256(text.encode()).hexdigest(); ph.append(prompt_hash)
         inference_started=time.perf_counter()
         result=request_json(api.rstrip("/")+"/api/generate",{"model":model,"prompt":text,"stream":False,
-          "format":gate_response_schema(requested),
-          "options":{"temperature":0,"seed":SEED+attempts-1,"num_ctx":8192,"num_predict":1024}},timeout=request_timeout_seconds)
+          "format":gate_response_schema(),
+          "options":{"temperature":0,"seed":SEED+attempts-1,"num_ctx":8192,"num_predict":256}},timeout=request_timeout_seconds)
         usage["generation_wall_seconds"]+=time.perf_counter()-inference_started
         usage["prompt_tokens"]+=int(result.get("prompt_eval_count",0) or 0)
         usage["generated_tokens"]+=int(result.get("eval_count",0) or 0)
