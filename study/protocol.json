@@ -1,6 +1,6 @@
 {
   "study_id": "grammar-vs-moe-crypto-microstructure-v1",
-  "protocol_version": "2.3",
+  "protocol_version": "2.4",
   "status": "preregistered_pilot_pending_execution",
   "created_utc": "2026-11-30",
   "amended_utc": "2026-12-01",
@@ -19,7 +19,8 @@
     "The v1.9 smoke showed that think=false on this imported model did not produce a final answer within a 32-token cap, while the model's low reasoning level returned a final plain-text answer in 18 tokens. Use top-level think=low and retain the separate-field audit; no market data was used in either smoke. This runtime setting changes no gate space, candidate budget, data split, selection rule, or execution assumption.",
     "With think=low, server-side JSON Schema output and Ollama JSON mode both returned empty final responses. A plain prompt requesting one JSON gate from the exact allowed values returned a valid in-grid gate in 66 tokens on a synthetic prompt. Request plain JSON under think=low; parse it and reject malformed, incomplete, invalid, or out-of-grid gates locally. Stop after three consecutive JSON parse failures; no raw reasoning is stored. Search space, train/validation/test windows, candidate budget, gate selection, and execution assumptions remain unchanged.",
     "The successful plain-JSON smoke produced a complete gate in 66 tokens. Cap subsequent model output at 128 tokens to allow a conservative buffer without the unused 256-token maximum. This output cap changes no candidate count, prompt data, allowed values, split, or execution assumption.",
-    "The successful plain-JSON smoke returned in roughly five minutes. Bound each model request at 900 seconds, preserving generous headroom while limiting a stalled attempt; candidate count, total allowed attempts, splits, scoring, and execution assumptions are unchanged."
+    "The successful plain-JSON smoke returned in roughly five minutes. Bound each model request at 900 seconds, preserving generous headroom while limiting a stalled attempt; candidate count, total allowed attempts, splits, scoring, and execution assumptions are unchanged.",
+    "R7 was stopped after two valid proposals returned the exact same response hash as each other and the earlier synthetic smoke, before any validation or locked-test access. Remove the concrete placeholder gate from the prompt, ask for a proposal based on training-only feature and warm-up results, and stop after three consecutive valid responses add no unique gate. This prompt-quality correction does not change the allowed gate grid, candidate budget, data splits, selection, or execution assumptions; retain R7's abort audit."
   ],
   "primary_question": "Does training-only MoE candidate generation improve held-out net outcome over a grammar-only gate search under equal candidate and evaluation budgets?",
   "sources": {
@@ -75,14 +76,15 @@
     },
     "grid_size": 16000,
     "moe_model": "gpt-oss:20b via local Ollama; prompt receives training-only feature/outcome summaries and exact allowed grid values; out-of-grid proposals are rejected",
-    "comparison_design": "Both methods share 16 warm-up gates scored on training data. Grammar fills the remaining budget from the frozen grid; MoE requests one plain-JSON top-level gate per call, up to 48 attempts from the same training-only summaries and warm-up scores, listing prior proposals to avoid repeats and varying its deterministic seed per attempt. Strict local validation rejects invalid or out-of-grid proposals. Candidate evaluation budget is equalized to the number of valid unique MoE proposals; report any shortfall from 64.",
+    "comparison_design": "Both methods share 16 warm-up gates scored on training data. Grammar fills the remaining budget from the frozen grid; MoE requests one plain-JSON top-level gate per call, up to 48 attempts from the same training-only summaries and warm-up scores, listing prior proposals to avoid repeats and varying its deterministic seed per attempt. The prompt contains field names and allowed values but no concrete example/default gate. Strict local validation rejects invalid or out-of-grid proposals. Stop after three consecutive valid responses add no unique gate. Candidate evaluation budget is equalized to the number of valid unique MoE proposals; report any shortfall from 64.",
     "solver_role": "No SAT/MaxSAT solver is used in this pilot. The comparison concerns gate candidate generation and held-out selection, not solver-based formula optimization.",
     "moe_temperature": 0.0,
     "moe_seed": 20261130,
     "moe_proposal_batch_size": 1,
     "moe_max_proposal_attempts": 48,
+    "moe_max_consecutive_no_new": 3,
     "moe_num_predict": 128,
-    "moe_output_format": "Plain prompt requests one JSON gate object using the frozen finite grid; strict local validation rejects invalid/out-of-grid values; top-level think=low; response hash and bounded preview plus thinking-field length/hash recorded per attempt (raw reasoning is not stored)",
+    "moe_output_format": "Plain prompt requests one training-responsive JSON gate object using the frozen finite grid; it gives the required field names and allowed values without a concrete example/default gate. Strict local validation rejects invalid/out-of-grid values; top-level think=low; response hash and bounded preview plus thinking-field length/hash recorded per attempt (raw reasoning is not stored)",
     "moe_thinking": "low",
     "model_generation_timeout_seconds": 900,
     "comparison_candidate_count": "the same number of valid, unique, compiled gates from each method; report proposed, invalid, duplicate, and scored counts",

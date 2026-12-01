@@ -106,12 +106,53 @@ class PaperEngineTest(unittest.TestCase):
         second_prompt = json.loads(generation_calls[1][0]["prompt"])
         self.assertEqual(second_prompt["required_exact_gate_count"], 1)
         self.assertEqual(second_prompt["z_prior_proposed_gates"], [proposed[0]])
+        self.assertEqual(second_prompt["required_gate_fields"], sorted(study.GRID_VALUES))
+        self.assertNotIn("output", second_prompt)
+        self.assertIn("do not echo a sample gate", second_prompt["selection_guidance"])
         self.assertNotEqual(meta["prompt_sha256"][0], meta["prompt_sha256"][1])
         self.assertEqual([row["new_valid_unique_count"] for row in meta["proposal_batches"]], [1, 1])
         self.assertEqual([row["requested_gate_count"] for row in meta["proposal_batches"]], [1, 1])
         self.assertEqual(meta["proposal_batches"][1]["returned_gate_count"], 1)
         self.assertEqual(meta["proposal_batches"][1]["parse_error"], None)
         self.assertIn('"flow_window_s": 30', meta["proposal_batches"][1]["response_preview"])
+
+    def test_moe_stops_after_three_valid_responses_add_no_unique_gate(self):
+        warm = {"flow_window_s": 10, "flow_threshold": .1, "depth_threshold": .15,
+                "spread_cap_bps": 25, "entry_slope_threshold": .02,
+                "exit_feature": "flow30", "exit_threshold": -.1}
+        proposed = {"flow_window_s": 10, "flow_threshold": .2, "depth_threshold": None,
+                    "spread_cap_bps": 40, "entry_slope_threshold": None,
+                    "exit_feature": "flow10", "exit_threshold": -.2}
+        calls = []
+
+        def fake_request(url, payload=None, timeout=360):
+            if url.endswith("/api/tags"):
+                return {"models": [{"name": "gpt-oss:20b", "digest": "model-digest"}]}
+            if url.endswith("/api/version"):
+                return {"version": "test"}
+            if url.endswith("/api/show"):
+                return {"model_info": {}, "details": {}}
+            if url.endswith("/api/generate"):
+                calls.append(payload)
+                return {"response": json.dumps(proposed), "eval_count": 40,
+                        "prompt_eval_count": 300, "eval_duration": 1000,
+                        "load_duration": 0}
+            self.fail(f"unexpected URL: {url}")
+
+        warm_score = {"completed_trades": 1, "pairs_traded": 1,
+                      "net_return_on_filled_notional": 0., "mean_6h_block_return": 0.,
+                      "lcb90_block_return": 0.}
+        with patch.object(study, "request_json", side_effect=fake_request):
+            gates, meta = study.moe_candidates("gpt-oss:20b", "http://localhost:11435",
+                [warm], [warm_score], {"train_only": True}, 4,
+                request_timeout_seconds=77, max_consecutive_no_new=3)
+
+        self.assertEqual(gates, [warm, proposed])
+        self.assertEqual(meta["valid_unique_proposals"], 1)
+        self.assertEqual(meta["attempts"], 4)
+        self.assertEqual(len(calls), 4)
+        self.assertEqual(meta["consecutive_no_new_unique"], 3)
+        self.assertEqual(meta["max_consecutive_no_new_unique"], 3)
 
     def test_zero_moe_proposals_abort_before_validation_and_write_audit(self):
         with tempfile.TemporaryDirectory() as tmp:

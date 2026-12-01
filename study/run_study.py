@@ -326,8 +326,12 @@ def request_json(url,payload=None,timeout=360):
     req=urllib.request.Request(url,data=data,headers={"Content-Type":"application/json"})
     with urllib.request.urlopen(req,timeout=timeout) as r: return json.loads(r.read().decode())
 
-def moe_candidates(model,api,warm,warm_scores,summary,target,request_timeout_seconds=3600):
-    base=list(warm); seen={canon(g) for g in base}; attempts=invalid=duplicates=malformed=0; consecutive_parse_failures=0; ph=[]; attempt_records=[]
+def moe_candidates(model,api,warm,warm_scores,summary,target,request_timeout_seconds=3600,
+                   max_consecutive_no_new=3):
+    if max_consecutive_no_new < 1:
+        raise ValueError("max_consecutive_no_new must be positive")
+    base=list(warm); seen={canon(g) for g in base}; attempts=invalid=duplicates=malformed=0
+    consecutive_parse_failures=0; consecutive_no_new=0; ph=[]; attempt_records=[]
     usage={"prompt_tokens":0,"generated_tokens":0,"inference_duration_ns":0,
            "model_load_duration_ns":0,"generation_wall_seconds":0.}
     tags=request_json(api.rstrip("/")+"/api/tags"); digest=next((m.get("digest") for m in tags.get("models",[]) if m.get("name")==model or m.get("model")==model),None)
@@ -339,19 +343,20 @@ def moe_candidates(model,api,warm,warm_scores,summary,target,request_timeout_sec
     while len(base)<target and attempts<max_attempts:
         attempts+=1
         requested=min(batch_size,target-len(base)+4)
-        prompt={"task":"Generate interpretable causal crypto microstructure gates using ONLY this training summary and these warm-up gate results.",
+        prompt={"task":"Propose one new causal crypto microstructure gate using ONLY this training summary and the warm-up gate results.",
          "training_feature_summary":summary,
          "warmup_gate_results":[{"gate":g,"trades":s["completed_trades"],"pairs":s["pairs_traded"],
           "net_return":s["net_return_on_filled_notional"],"mean_block_return":s["mean_6h_block_return"],
           "lcb90":s["lcb90_block_return"]} for g,s in zip(warm,warm_scores)],
          "allowed_fields":{k:list(v) for k,v in GRID_VALUES.items()},
-         "output":{"flow_window_s":30,"flow_threshold":.2,"depth_threshold":None,
-          "entry_slope_threshold":.04,"spread_cap_bps":40,"exit_feature":"flow10","exit_threshold":-.2},
+         "required_gate_fields":sorted(GRID_VALUES),
+         "selection_guidance":"Use the training summaries and warm-up gate results to choose values; do not echo a sample gate or choose arbitrary defaults.",
          "propose":requested,"required_exact_gate_count":requested,
          "constraints":["Return exactly one JSON gate object; do not wrap it in a gates array.",
           "JSON only; no markdown or explanation","include every gate field exactly once",
           "no future or price-level features",
-          "each gate must use only the listed discrete values","do not repeat warm-up or prior proposed gates"]}
+          "each gate must use only the listed discrete values","do not repeat warm-up or prior proposed gates",
+          "do not copy a default, example, or placeholder gate"]}
         # Keep changing batch metadata at the end of the serialized prompt. This
         # preserves Ollama's cached training-only prefix while making a seeded
         # retry a genuinely different deterministic request.
@@ -404,6 +409,7 @@ def moe_candidates(model,api,warm,warm_scores,summary,target,request_timeout_sec
           "thinking_field_sha256":hashlib.sha256(thinking_text.encode()).hexdigest(),
           "done_reason":result.get("done_reason"),"think_requested":"low"})
         print(f"moe proposal attempt {attempts}/{max_attempts}: requested={requested} returned={len(proposed)} new_unique={len(base)-before} parse_error={parse_error!r} response_sha256={hashlib.sha256(response_text.encode()).hexdigest()} thinking_chars={len(thinking_text)} done_reason={result.get('done_reason')!r} response={response_text[:500]!r}",flush=True)
+        new_unique=len(base)-before
         if parse_error is not None:
             consecutive_parse_failures+=1
             if consecutive_parse_failures>=3:
@@ -411,6 +417,13 @@ def moe_candidates(model,api,warm,warm_scores,summary,target,request_timeout_sec
                 break
         else:
             consecutive_parse_failures=0
+            if new_unique==0:
+                consecutive_no_new+=1
+                if consecutive_no_new>=max_consecutive_no_new:
+                    print(f"stopping MoE retries after {max_consecutive_no_new} consecutive valid responses produced no new unique gate",flush=True)
+                    break
+            else:
+                consecutive_no_new=0
     arch=model_info.get("model_info",{})
     arch_fields={k:v for k,v in arch.items() if any(token in k for token in
       ("architecture","expert","block_count","parameter_count","context_length"))}
@@ -425,6 +438,8 @@ def moe_candidates(model,api,warm,warm_scores,summary,target,request_timeout_sec
       "temperature":0,"seed":SEED,"prompt_sha256":ph,"proposal_batches":attempt_records,
       "malformed_responses":malformed,
       "attempts":attempts,"invalid":invalid,"duplicates":duplicates,
+      "consecutive_no_new_unique":consecutive_no_new,
+      "max_consecutive_no_new_unique":max_consecutive_no_new,
       "valid_unique_proposals":len(base)-len(warm),"inference_usage":usage}
 
 def eval_lib(gs,pairs,fs,t,start,end,frac,tag):
@@ -720,7 +735,8 @@ def main():
     warm_scores=[score(g,trainpairs,fs,t,TRAIN_START,TRAIN_END,TUNING_FILL_FRACTION) for g in warm]
     warm_scoring_seconds=time.perf_counter()-warm_started
     model_started=time.perf_counter()
-    moe,modelmeta=moe_candidates(x.model,x.ollama,warm,warm_scores,summary,x.candidate_budget,model_timeout)
+    moe,modelmeta=moe_candidates(x.model,x.ollama,warm,warm_scores,summary,x.candidate_budget,model_timeout,
+      int(protocol["search"]["moe_max_consecutive_no_new"]))
     model_generation_seconds=time.perf_counter()-model_started
     require_moe_proposals(out,modelmeta,sha(Path(__file__).with_name("protocol.json")),sha(__file__),cache_hash)
     count=min(len(moe),x.candidate_budget); moe=moe[:count]

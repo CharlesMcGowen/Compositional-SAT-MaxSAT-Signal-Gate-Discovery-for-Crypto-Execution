@@ -1,0 +1,26 @@
+{
+  "run_id": "grammar-vs-moe-v1-locked-20261201-r7",
+  "status": "aborted_before_validation",
+  "locked_test_opened": false,
+  "validation_opened": false,
+  "feature_cache_sha256": "af9f29dddc00b8de011019752d32ade0bf27ef3564051d9c6aa689b00046e734",
+  "runner_sha256": "5c425928fd94ee7989cda2c96b90ac13d2a00b9c3ba135d207575da2d6e25d37",
+  "protocol_sha256": "cda8a5abb2f0aa9838db56edfde98118b094122b927763dd7affea06aec655a6",
+  "model": "gpt-oss:20b",
+  "model_digest": "f38aa0c53da5f8c49d08c43a99df24ff53167fe68e24664a7777288e7656fdfe",
+  "accepted_unique_proposals": 1,
+  "attempts_observed": 2,
+  "duplicate_response_sha256": "324055b80efb5ddb7db14e244649febf13d0a3ce3321878876082a515ec33dca",
+  "duplicate_gate": {
+    "flow_window_s": 30,
+    "flow_threshold": 0.2,
+    "depth_threshold": null,
+    "entry_slope_threshold": 0.04,
+    "spread_cap_bps": 40,
+    "exit_feature": "flow10",
+    "exit_threshold": -0.2
+  },
+  "reason": "Both valid responses had the same hash, which also matched the earlier synthetic smoke response. The prompt contained that concrete gate as an output example. This failed to demonstrate a responsive, diverse MoE proposal search. Stopped before validation/test evaluation; the candidate is not treated as a result.",
+  "log_path_on_ego": "/mnt/14tb/sabrina-model-data/research-v1/tmp/grammar-vs-moe-v1-locked-20261201-r7.log",
+  "result_directory_on_ego": "/mnt/14tb/sabrina-model-data/research-v1/results/grammar-vs-moe-v1-locked-20261201-r7"
+}
